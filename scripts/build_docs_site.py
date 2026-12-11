@@ -4,7 +4,7 @@
 
 - 产品介绍、快速开始、IT 手册是仓库里的原始文档，站点必须跟它们同一份来源；
 - 复制一份提交，早晚出现「网页更新了、仓库文档没更新」或反过来；
-- 每次构建重新读取、改写站内链接、生成导航，源文档改了站点自动跟着变。
+- 每次构建重新读取、改写站内链接、复制截图与流程图，源文档改了站点自动跟着变。
 
 只发布对外可看的页面。交付报告、质量审计、设计稿、内部排障记录不进站点。
 新增文档要发布时，在 ``PAGES`` 里加一行；如果已发布文档链到了未收录的
@@ -28,19 +28,44 @@ CONTENT_DIR = OUT_DIR / "content"
 
 #: (仓库内源文件, 站点内路径, 导航标题)
 PAGES: tuple[tuple[str, str, str], ...] = (
+    ("docs/index.md", "index.md", "首页"),
     ("docs/product/产品介绍.md", "product/index.md", "产品介绍"),
+    ("docs/product/核心功能.md", "product/features.md", "核心功能"),
+    ("docs/product/业务流程.md", "product/flow.md", "业务流程"),
+    ("docs/product/使用场景.md", "product/scenarios.md", "使用场景"),
+    ("docs/product/产品边界与安全.md", "product/boundaries.md", "边界与安全"),
     ("docs/guide/快速开始_非技术版.md", "guide/quick-start.md", "快速开始"),
+    ("docs/guide/HR日常使用手册.md", "guide/hr-daily.md", "HR 日常使用"),
+    ("docs/guide/部门主管使用手册.md", "guide/supervisor.md", "部门主管"),
+    ("docs/guide/纯邮件模式教程.md", "guide/email-only.md", "纯邮件模式"),
+    ("docs/guide/常见问题.md", "guide/faq.md", "常见问题"),
     ("docs/guide/IT管理员配置手册.md", "guide/it-admin.md", "IT 管理员手册"),
     ("docs/ops/deployment.md", "ops/deployment.md", "部署手册"),
+    ("docs/ops/PostgreSQL运维.md", "ops/postgresql.md", "PostgreSQL 运维"),
+    ("docs/ops/备份与恢复.md", "ops/backup-restore.md", "备份与恢复"),
+    ("docs/ops/故障排查.md", "ops/troubleshooting.md", "故障排查"),
     ("docs/ops/Resend邮件链路.md", "ops/resend.md", "Resend 邮件链路"),
     ("docs/ops/钉钉机器人创建清单.md", "ops/dingtalk.md", "钉钉机器人"),
     ("docs/API.md", "api.md", "API 文档"),
 )
 
-#: 站点地址不写死：GitHub Actions 里用 GITHUB_REPOSITORY 推断（适用于工作室
-#: 任意镜像仓库）；本地构建留空，不生成 canonical 链接。需要固定时用
-#: DOCS_SITE_URL 覆盖，例如 https://<org>.github.io/<repo>/。
+NAV_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("产品", ("product/index.md", "product/features.md", "product/flow.md", "product/scenarios.md", "product/boundaries.md")),
+    ("使用教程", ("guide/quick-start.md", "guide/hr-daily.md", "guide/supervisor.md", "guide/email-only.md", "guide/faq.md")),
+    ("管理员", ("guide/it-admin.md",)),
+    ("部署与运维", ("ops/deployment.md", "ops/postgresql.md", "ops/backup-restore.md", "ops/troubleshooting.md", "ops/resend.md", "ops/dingtalk.md")),
+    ("开发与接口", ("api.md",)),
+)
+
+#: 站点地址不写死：GitHub Actions 里用 GITHUB_REPOSITORY 推断；本地构建留空。
+#: 需要固定时用 DOCS_SITE_URL 覆盖，例如 https://<org>.github.io/<repo>/。
 FALLBACK_REPO_URL = "https://gitee.com/ncepu-bj/hr-ai-robot"
+
+_LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)]+)\)")
+_IMAGE_RE = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)")
+_SRC_RE = re.compile(r'src="([^"]+)"')
+_HREF_RE = re.compile(r'href="([^"]+)"')
+_SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 
 
 def _site_url() -> str:
@@ -64,38 +89,6 @@ def _repo_url() -> str:
     repo = (os.environ.get("GITHUB_REPOSITORY") or "").strip()
     return f"{server}/{repo}" if repo else FALLBACK_REPO_URL
 
-_LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)]+)\)")
-_SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
-
-INDEX_MD = """# AI-HR 招聘协调系统
-
-把「HR 收简历 → AI 筛选 → 按部门派给主管 → 主管给面试名单与时间 →
-通知候选人 → 处理确认/改期」自动化。不替代 ATS，候选人只收邮件。
-
-## 先看哪一页
-
-| 你是谁 | 从这里开始 |
-|---|---|
-| HR / 部门主管 / 第一次接触 | [快速开始](guide/quick-start/)：不写代码，按页面点完 |
-| 公司 IT / 要装系统 | [部署手册](ops/deployment/) → [IT 管理员手册](guide/it-admin/) |
-| 想了解产品定位与边界 | [产品介绍](product/) |
-| 要对接接口或排查邮件 | [API 文档](api/)、[Resend 邮件链路](ops/resend/) |
-
-## 三种运行模式
-
-| 模式 | 适用 |
-|---|---|
-| 飞书 | 公司日常用飞书，群机器人 + 应用身份 |
-| 钉钉 | 公司日常用钉钉，Stream 长连接，群里需 @ 机器人 |
-| 纯邮件 | 没有飞书/钉钉，主管、HR、候选人全部靠邮件 |
-
-## 安全边界
-
-- 主管提出面试安排只生成草稿，**HR 确认后**才给候选人发正式通知；
-- 配置台密钥只写 `.env`，页面只显示掩码；
-- 纯邮件模式建议设置公司域名白名单，并保持「主管绑定需 HR 确认」。
-"""
-
 
 def _page_url(site_path: str) -> str:
     """站点内文件 → MkDocs 目录式 URL 的目录部分。"""
@@ -105,21 +98,24 @@ def _page_url(site_path: str) -> str:
     return str(path.with_suffix(""))
 
 
-def _rewrite_links(text: str, source: PurePosixPath, site_path: str) -> str:
-    """把源文档里的相对 .md 链接改写成站点 URL。
+def _asset_url(path_part: str, source: PurePosixPath, site_path: str) -> str | None:
+    resolved = PurePosixPath(posixpath.normpath(posixpath.join(str(source.parent), path_part)))
+    parts = resolved.parts
+    if len(parts) >= 3 and parts[0] == "docs" and parts[1] == "assets":
+        target = PurePosixPath("assets", *parts[2:])
+        return posixpath.relpath(str(target), start=_page_url(site_path) or ".")
+    return None
 
-    MkDocs 默认使用目录式 URL（``guide/quick-start.md`` → ``guide/quick-start/``），
-    直接把 ``.md`` 链接原样搬过去会 404。这里按源文件位置解析目标，再换成
-    两个站点页面之间的相对地址，锚点原样保留。
-    """
+
+def _rewrite_links(text: str, source: PurePosixPath, site_path: str) -> str:
+    """把源文档里的相对 .md 链接、图片和静态资源改写成站点地址。"""
     source_to_site = {PurePosixPath(src): dst for src, dst, _ in PAGES}
-    current_dir = _page_url(site_path)
     out_lines: list[str] = []
     in_fence = False
 
     for line in text.splitlines():
         stripped = line.lstrip()
-        if stripped.startswith("```") or stripped.startswith("~~~"):
+        if stripped.startswith(("```", "~~~")):
             in_fence = not in_fence
             out_lines.append(line)
             continue
@@ -127,11 +123,14 @@ def _rewrite_links(text: str, source: PurePosixPath, site_path: str) -> str:
             out_lines.append(line)
             continue
 
-        def replace(match: re.Match[str]) -> str:
+        def replace_link(match: re.Match[str]) -> str:
             label, target = match.group(1), match.group(2).strip()
             if not target or target.startswith("#") or _SCHEME_RE.match(target):
                 return match.group(0)
             path_part, _, anchor = target.partition("#")
+            asset = _asset_url(path_part, source, site_path)
+            if asset is not None:
+                return f"[{label}]({asset}{'#' + anchor if anchor else ''})"
             if not path_part.endswith(".md"):
                 return match.group(0)
             resolved = PurePosixPath(
@@ -143,13 +142,56 @@ def _rewrite_links(text: str, source: PurePosixPath, site_path: str) -> str:
                     f"文档站构建失败：{source} 链接到未收录的文档 {path_part}。"
                     "请在 scripts/build_docs_site.py 的 PAGES 里登记后再发布。"
                 )
-            relative = posixpath.relpath(_page_url(destination) or ".", start=current_dir or ".")
-            url = "./" if relative == "." else f"{relative}/"
-            return f"[{label}]({url}{'#' + anchor if anchor else ''})"
+            # 输出相对 .md 链接，MkDocs 会按目录式 URL 自动转换；直接写目录 URL
+            # 会让 MkDocs 认为目标文件不存在并在构建日志里刷警告。
+            relative_md = posixpath.relpath(destination, start=str(PurePosixPath(site_path).parent))
+            return f"[{label}]({relative_md}{'#' + anchor if anchor else ''})"
 
-        out_lines.append(_LINK_RE.sub(replace, line))
+        def replace_image(match: re.Match[str]) -> str:
+            alt, target = match.group(1), match.group(2).strip()
+            if _SCHEME_RE.match(target):
+                return match.group(0)
+            asset = _asset_url(target, source, site_path)
+            return f"![{alt}]({asset})" if asset else match.group(0)
+
+        def replace_src(match: re.Match[str]) -> str:
+            target = match.group(1)
+            if _SCHEME_RE.match(target) or target.startswith(("//", "#")):
+                return match.group(0)
+            asset = _asset_url(target, source, site_path)
+            return f'src="{asset}"' if asset else match.group(0)
+
+        def replace_href(match: re.Match[str]) -> str:
+            target = match.group(1)
+            if _SCHEME_RE.match(target) or target.startswith(("//", "#")):
+                return match.group(0)
+            path_part, _, anchor = target.partition("#")
+            if not path_part.endswith(".md"):
+                return match.group(0)
+            resolved = PurePosixPath(
+                posixpath.normpath(posixpath.join(str(source.parent), path_part))
+            )
+            destination = source_to_site.get(resolved)
+            if destination is None:
+                return match.group(0)
+            relative_md = posixpath.relpath(destination, start=str(PurePosixPath(site_path).parent))
+            return f'href="{relative_md}{"#" + anchor if anchor else ""}"'
+
+        line = _IMAGE_RE.sub(replace_image, line)
+        line = _LINK_RE.sub(replace_link, line)
+        line = _SRC_RE.sub(replace_src, line)
+        line = _HREF_RE.sub(replace_href, line)
+        out_lines.append(line)
 
     return "\n".join(out_lines) + "\n"
+
+
+def _nav() -> list[dict[str, object]]:
+    titles = {site_path: title for _, site_path, title in PAGES}
+    nav: list[dict[str, object]] = [{"首页": "index.md"}]
+    for group, paths in NAV_GROUPS:
+        nav.append({group: [{titles[path]: path} for path in paths]})
+    return nav
 
 
 def _build_config() -> dict:
@@ -157,7 +199,7 @@ def _build_config() -> dict:
     repo_url = _repo_url()
     config: dict = {
         "site_name": "AI-HR 招聘协调系统",
-        "site_description": "招聘协调自动化：收简历、筛选、分发、面试通知与候选人回执",
+        "site_description": "招聘协调自动化：收简历、AI 筛选、部门分发、主管反馈、HR 审批与候选人回执",
         "repo_name": "GitHub",
         "docs_dir": "content",
         "site_dir": "site",
@@ -165,42 +207,70 @@ def _build_config() -> dict:
         "theme": {
             "name": "material",
             "language": "zh",
+            "custom_dir": "theme",
+            "logo": "assets/brand/logo.svg",
+            "favicon": "assets/brand/favicon.svg",
+            "font": False,
             "features": [
+                "navigation.tabs",
                 "navigation.sections",
                 "navigation.top",
+                "navigation.tracking",
                 "search.suggest",
                 "search.highlight",
+                "search.share",
                 "content.code.copy",
+                "content.tabs.link",
+                "toc.follow",
             ],
             "palette": [
                 {
                     "scheme": "default",
-                    "primary": "indigo",
+                    "primary": "white",
+                    "accent": "blue",
                     "toggle": {"icon": "material/brightness-7", "name": "切换到深色模式"},
                 },
                 {
                     "scheme": "slate",
-                    "primary": "indigo",
+                    "primary": "slate",
+                    "accent": "light blue",
                     "toggle": {"icon": "material/brightness-4", "name": "切换到浅色模式"},
                 },
             ],
         },
-        "nav": [{"首页": "index.md"}]
-        + [({title: site_path}) for _, site_path, title in PAGES],
+        "extra_css": ["assets/stylesheets/extra.css"],
+        "extra_javascript": ["assets/javascripts/extra.js"],
+        "nav": _nav(),
         "markdown_extensions": [
             "admonition",
             "attr_list",
+            "def_list",
+            "md_in_html",
             "tables",
             "toc",
+            "pymdownx.details",
             "pymdownx.superfences",
             "pymdownx.tabbed",
+            "pymdownx.mark",
         ],
+        "validation": {
+            "links": {
+                "anchors": "warn",
+                "absolute_links": "relative_to_docs",
+            }
+        },
     }
     if site_url:
         config["site_url"] = site_url
     if repo_url:
         config["repo_url"] = repo_url
     return config
+
+
+def _copy_tree(source: Path, target: Path) -> None:
+    if not source.exists():
+        raise SystemExit(f"文档站构建失败：找不到资源目录 {source}")
+    shutil.copytree(source, target, dirs_exist_ok=True)
 
 
 def build(out_dir: Path = OUT_DIR) -> Path:
@@ -225,7 +295,8 @@ def build(out_dir: Path = OUT_DIR) -> Path:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(rewritten, encoding="utf-8")
 
-    (content_dir / "index.md").write_text(INDEX_MD, encoding="utf-8")
+    _copy_tree(BASE_DIR / "docs" / "assets", content_dir / "assets")
+    _copy_tree(BASE_DIR / "docs" / "site_theme", out_dir / "theme")
     (out_dir / "mkdocs.yml").write_text(
         yaml.safe_dump(_build_config(), allow_unicode=True, sort_keys=False),
         encoding="utf-8",

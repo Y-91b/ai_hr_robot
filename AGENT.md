@@ -133,12 +133,25 @@ ruff check .
 
 | 文件 | 内容 |
 |---|---|
-| `README.md` | 项目概览与快速开始 |
-| `docs/product/产品介绍.md` | 产品定位、角色、边界 |
-| `docs/guide/快速开始_非技术版.md` | 非技术读者上手：登录、配置、试跑、FAQ、名词表 |
-| `docs/ops/deployment.md` | 部署、TLS、备份、上线清单 |
-| `docs/guide/IT管理员配置手册.md` | 配置台逐页说明 |
+| `README.md` | 产品优先的项目入口、两条部署路径、角色导航 |
+| `docs/index.md` | 文档站首页（产品门户） |
+| `docs/product/产品介绍.md` | 定位、适合谁、核心能力、边界 |
+| `docs/product/核心功能.md` | 收、筛、派、听、审、记 |
+| `docs/product/业务流程.md` | 闭环、审批闸门、异常分支 |
+| `docs/product/使用场景.md` | 飞书 / 钉钉 / 纯邮件 / 试跑 |
+| `docs/product/产品边界与安全.md` | 未实现能力、密钥、隐私、审计 |
+| `docs/guide/快速开始_非技术版.md` | HR/主管从登录到试跑 |
+| `docs/guide/HR日常使用手册.md` | 按任务组织的 HR 操作 |
+| `docs/guide/部门主管使用手册.md` | 一句话回复、绑定、渠道差异 |
+| `docs/guide/IT管理员配置手册.md` | 配置台逐页说明与验收 |
+| `docs/guide/纯邮件模式教程.md` | 无 IM 公司的完整闭环 |
+| `docs/guide/常见问题.md` | 按现象排查 |
+| `docs/ops/deployment.md` | Linux / Docker、TLS、上线 |
+| `docs/ops/PostgreSQL运维.md` | 建库、迁移、连接、常见错误 |
+| `docs/ops/备份与恢复.md` | 数据库 / 配置 / 文件 / 演练 |
+| `docs/ops/故障排查.md` | 按链路定位 |
 | `docs/ops/Resend邮件链路.md` | Resend 入站/出站 |
 | `docs/API.md` | 接口清单与示例 |
+| `scripts/build_docs_site.py` | 生成 MkDocs 站点源、复制资源、改写链接 |
 | `docs/改动记录.md` | 开发日志 |
-| `docs/ops/UNATTENDED_EXECUTION_LOG.md` | 本次交付执行记录 |
+| `docs/ops/UNATTENDED_EXECUTION_LOG.md` | 历史交付执行记录 |
