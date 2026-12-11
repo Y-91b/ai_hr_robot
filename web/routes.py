@@ -1415,7 +1415,9 @@ async def _recent_changes(services: Services, limit: int = 10) -> list[dict[str,
                 "when": row.created_at.strftime("%m-%d %H:%M") if row.created_at else "",
                 "section": config_service.SECTION_TITLES.get(row.section, row.section or "—"),
                 "action": row.action,
-                "keys": ", ".join(row.keys or []) or "—",
+                # 键名不能叫 keys：模板里 row 是 dict，row.keys 会取到 dict 的内建方法，
+                # 页面上就会渲染成 <built-in method keys of dict object at 0x...>。
+                "changed": ", ".join(row.keys or []) or "—",
                 "reason": row.reason,
                 "result": row.result,
                 "detail": row.detail,

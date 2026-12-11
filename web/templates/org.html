@@ -14,7 +14,7 @@
 {% include "_status.html" %}
 
 {% if saved %}<div class="msg ok">已保存为草稿并重新加载生效。主管姓名、称呼、邮箱、预置账号都换成了新的。</div>{% endif %}
-{% if unbound %}<div class="msg warn">已解绑。该主管需要重新在 IM 里说一句「绑定&lt;部门&gt;」，HR 同意后才会再收到简历包。</div>{% endif %}
+{% if unbound %}<div class="msg warn">已解绑。该主管需要重新在群里说一句「绑定&lt;部门&gt;」，HR 同意后才会再收到简历包。</div>{% endif %}
 {% if restored %}<div class="msg ok">已删除草稿，这个部门恢复成 <code>positions.yaml</code> 里写的主管。</div>{% endif %}
 {% if error %}<div class="msg err">{{ error }}</div>{% endif %}
 {% if config_error %}<div class="msg err">业务配置文件有问题：{{ config_error }}</div>{% endif %}
@@ -244,6 +244,7 @@
         <button class="btn" type="button" disabled
                 title="这个部门没有配置台生成的草稿，现在用的就是 positions.yaml 里的原生配置">删除草稿</button>
         {% endif %}
+        <button class="btn" type="button" data-close>取消</button>
       </div>
     </form>
 

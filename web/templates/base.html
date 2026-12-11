@@ -213,7 +213,9 @@ ul.impact li{margin:2px 0}
   transition:opacity .18s ease,visibility 0s linear .18s}
 .scrim.open{opacity:1;visibility:visible;transition:opacity .18s ease,visibility 0s}
 body.drawer-open{overflow:hidden}
-.drawer{position:fixed;top:0;right:0;height:100vh;width:600px;max-width:100vw;background:var(--panel);
+/* 600px 装不下「左 60% 编辑 + 右 40% 只读」：左栏只剩 336px，输入框窄到看不清群号。
+   760px 时左栏约 430px、右栏约 290px，两边都放得下。窄屏按 94vw 收。 */
+.drawer{position:fixed;top:0;right:0;height:100vh;width:min(760px,94vw);max-width:100vw;background:var(--panel);
   border-left:1px solid var(--line);box-shadow:-16px 0 40px rgba(16,24,40,.16);z-index:71;
   display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;
   transition:transform .26s cubic-bezier(.32,.72,.28,1),visibility 0s linear .26s}
@@ -236,7 +238,7 @@ body.drawer-open{overflow:hidden}
 .drawer .ro{padding:12px 13px}
 /* 抽屉右栏只有 200 多像素：键值上下排比左右排好读，尤其群号那种长串 */
 .drawer .kv{flex-direction:column;align-items:flex-start;gap:1px;padding:5px 0}
-.drawer .kv .v{text-align:left;font-weight:600;width:100%}
+.drawer .kv .v{text-align:left;font-weight:600;width:100%;word-break:break-all}
 .idhint{font-size:11px;color:#8a93a1;line-height:1.6;background:#f7f9fb;border:1px solid var(--line);
   border-radius:8px;padding:8px 10px;margin:4px 0 14px}
 .drawer-acts{display:flex;gap:8px;flex-wrap:wrap;padding-top:2px}
@@ -372,7 +374,19 @@ footer{color:var(--muted);font-size:12px;margin-top:32px}
   .nav{padding:2px 8px}
   .nav .group{font-size:0;padding:12px 0 6px;text-align:center}
   .nav .group::after{content:"···";font-size:11px;letter-spacing:1px;color:#c3cad4}
-  .nav a.item{justify-content:center;padding:10px 0;gap:0}
+  /* 收成图标栏后中文标签必须隐藏：64px 宽塞不下，会一个字一行竖着排。 */
+  .nav a.item .label{display:none}
+  .nav a.item{justify-content:center;padding:11px 0;gap:0}
+  /* 底部管理员信息同理，只留头像与一个退出图标。 */
+  .side-foot{padding:8px 6px}
+  .side-foot .who{justify-content:center;padding:4px 0 8px}
+  .side-foot .who .txt{display:none}
+  .side-foot a.out{font-size:0;padding:9px 0}
+  .side-foot a.out::before{content:"⎋";font-size:16px;line-height:1}
+  /* 窄屏允许表格横向滚动，而不是把群号、邮箱挤成两行。 */
+  .card-b{overflow-x:auto}
+  .depttbl{min-width:900px}
+  .depttbl .mono{white-space:nowrap}
   .page-head,.content{padding-left:18px;padding-right:18px}
   .page-head{flex-wrap:wrap}
   .page-head .actions{margin-left:0;width:100%;justify-content:flex-start}

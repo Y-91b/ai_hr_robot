@@ -9,7 +9,7 @@ rem  the system ANSI code page; Chinese text here gets mangled and
 rem  cmd tries to run a fragment of it as a command (seen 2026-11-14).
 rem ============================================================
 chcp 65001 >nul
-cd /d "%~dp0"
+cd /d "%~dp0..\.."
 set PYTHONIOENCODING=utf-8
 title AI-HR robot (port 8000)
 
@@ -27,7 +27,8 @@ echo.
 
 if not exist ".venv\Scripts\python.exe" (
   echo [ERROR] .venv\Scripts\python.exe not found.
-  echo         Put this file in the project root - next to README.md.
+  echo         Keep this file inside tests\bat\ of the project,
+  echo         or run it once from the project root first.
   echo.
   pause
   exit /b 1

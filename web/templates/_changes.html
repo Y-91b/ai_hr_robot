@@ -28,7 +28,7 @@
             {% elif row.result != 'ok' %}<span class="badge fail">失败</span>
             {% else %}<span class="badge ok">保存</span>{% endif %}
           </td>
-          <td class="mono" title="{{ row.detail }}">{{ row.keys }}</td>
+          <td class="mono" title="{{ row.detail }}">{{ row.changed }}</td>
           <td>{{ row.reason or '—' }}</td>
         </tr>
         {% endfor %}

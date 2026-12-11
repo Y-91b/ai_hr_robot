@@ -17,7 +17,7 @@
 {% block page_actions %}
   {% if is_im %}
   {% if settings.im_channel == 'email' %}
-  <button class="btn" type="button" disabled title="纯邮件模式没有 IM 通道">纯邮件模式无需测试 IM</button>
+  <button class="btn" type="button" disabled title="纯邮件模式没有办公软件通道">纯邮件模式无需测试</button>
   {% else %}
   <button class="btn" type="submit" form="test-im">
     <svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>测办公软件通道
@@ -56,9 +56,9 @@
 
 {% if test_kind %}
   {% if test_ok %}
-  <div class="msg ok">测试通过（{{ 'IM 通道' if test_kind == 'im' else '邮件通道' }}）：{{ test_detail }}</div>
+  <div class="msg ok">测试通过（{{ '办公软件通道' if test_kind == 'im' else '邮件通道' }}）：{{ test_detail }}</div>
   {% else %}
-  <div class="msg err">测试失败（{{ 'IM 通道' if test_kind == 'im' else '邮件通道' }}）：{{ test_detail }}</div>
+  <div class="msg err">测试失败（{{ '办公软件通道' if test_kind == 'im' else '邮件通道' }}）：{{ test_detail }}</div>
   {% endif %}
 {% endif %}
 
@@ -100,7 +100,7 @@
           <input type="radio" name="{{ f.key }}" value="{{ opt }}"
                  {{ 'checked' if f.value == opt else '' }}{{ ' disabled' if f.locked else '' }}>
           <span class="pickb">{{ {'feishu': '飞书', 'dingtalk': '钉钉', 'email': '纯邮件'}.get(opt, opt) }}</span>
-          <span class="pickd">{{ {'feishu': '群机器人 + 应用身份，能发文件', 'dingtalk': 'Stream 长连接，免公网回调', 'email': '不连 IM，通知与审批全走邮箱'}.get(opt, '') }}</span>
+          <span class="pickd">{{ {'feishu': '群机器人 + 应用身份，能发文件', 'dingtalk': 'Stream 长连接，免公网回调', 'email': '不连办公软件，通知与审批全走邮箱'}.get(opt, '') }}</span>
         </label>
         {% endfor %}
       </div>
@@ -236,7 +236,7 @@
     <div style="flex:0 0 auto"><button class="btn primary" type="submit">保存</button></div>
     <div style="flex:1 1 auto" class="hint">
       {# 群 ID 必须跟着当前渠道走：钉钉模式下显示飞书的 oc_ 群只会让人以为测错了地方 #}
-      {% if is_im %}IM 测试发到 <code>{{ settings.default_chat_id or '（未配群）' }}</code>／HR 本人。{% endif %}
+      {% if is_im %}办公软件测试发到 <code>{{ settings.default_chat_id or '（未配群）' }}</code>／HR 本人。{% endif %}
       {% if is_mail %}邮件测试发到 <code>{{ settings.hr_mailbox or '（未配 HR 邮箱）' }}</code>。{% endif %}
     </div>
   </div>
@@ -280,7 +280,7 @@
   <div class="card-h">
     <h2>几个容易踩的点</h2>
     <span class="note">
-      {% if is_im %}当前 IM {{ settings.im_channel }} · 飞书 {{ settings.feishu_mode }} · 钉钉 {{ settings.dingtalk_mode }}{% endif %}
+      {% if is_im %}当前主平台 {{ settings.im_channel }} · 飞书 {{ settings.feishu_mode }} · 钉钉 {{ settings.dingtalk_mode }}{% endif %}
       {% if is_im and is_mail %} · {% endif %}
       {% if is_mail %}邮件 {{ settings.mail_mode }}{% endif %}
     </span>

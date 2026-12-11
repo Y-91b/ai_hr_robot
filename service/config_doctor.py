@@ -151,12 +151,12 @@ def _check_im(settings: Settings) -> list[Check]:
     out: list[Check] = []
     mode = settings.im_channel
     if mode == "email":
-        out.append(Check("im", "IM 渠道", "info", "纯邮件模式（IM_CHANNEL=email）"))
-        out.append(Check("im_cred", "办公软件凭证", "ok", "纯邮件模式不需要 IM 凭证"))
+        out.append(Check("im", "办公软件渠道", "info", "纯邮件模式（IM_CHANNEL=email）"))
+        out.append(Check("im_cred", "办公软件凭证", "ok", "纯邮件模式不需要办公软件凭证"))
     elif mode == "dingtalk":
         sid = (settings.dingtalk_client_id_value or "").strip()
         sec = (settings.dingtalk_app_secret or "").strip()
-        out.append(Check("im", "IM 渠道", "info", "钉钉（IM_CHANNEL=dingtalk）"))
+        out.append(Check("im", "办公软件渠道", "info", "钉钉（IM_CHANNEL=dingtalk）"))
         if sid and sec:
             out.append(Check("im_cred", "钉钉凭证", "ok", f"Client ID：{sid[:6]}…，Secret 已填"))
         else:
@@ -172,7 +172,7 @@ def _check_im(settings: Settings) -> list[Check]:
     else:
         app_id = (settings.feishu_app_id or "").strip()
         secret = (settings.feishu_app_secret or "").strip()
-        out.append(Check("im", "IM 渠道", "info", f"飞书（IM_CHANNEL={mode}）"))
+        out.append(Check("im", "办公软件渠道", "info", f"飞书（IM_CHANNEL={mode}）"))
         if app_id and secret:
             out.append(Check("im_cred", "飞书应用凭证", "ok", f"App ID：{app_id}，Secret 已填"))
         else:
@@ -232,14 +232,14 @@ def _check_people(settings: Settings) -> list[Check]:
     hr_im = (settings.hr_im_user_id or "").strip()
     hr_mail = (settings.hr_mailbox or "").strip()
     if not settings.im_enabled:
-        out.append(Check("hr_im", "HR 的 IM 账号", "info", "纯邮件模式不需要"))
+        out.append(Check("hr_im", "HR 的办公软件账号", "info", "纯邮件模式不需要"))
     elif hr_im:
-        out.append(Check("hr_im", "HR 的 IM 账号", "ok", hr_im))
+        out.append(Check("hr_im", "HR 的办公软件账号", "ok", hr_im))
     else:
         out.append(
             Check(
                 "hr_im",
-                "HR 的 IM 账号",
+                "HR 的办公软件账号",
                 "warn",
                 "没填，HR 无法在群里审批绑定/面试",
                 "FEISHU_OPEN_ID 或 DINGTALK_USER_ID 填 HR 本人（不是群 chat_id）",

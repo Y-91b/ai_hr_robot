@@ -223,3 +223,35 @@ async def test_conn_channel_is_locked_until_switch_enabled(
     assert response.status_code == 200
     assert "渠道一栏锁着" in response.text
     assert "IM_CHANNEL=feishu" in env_file.read_text(encoding="utf-8")
+
+
+# --------------------------------------------------------------------------- #
+# 最近变更列表
+# --------------------------------------------------------------------------- #
+async def test_recent_changes_show_key_names_not_python_method(admin_client, session) -> None:
+    """审计列表必须显示键名，不能把 dict 的内建方法渲染到页面上。
+
+    回归背景：路由曾把键名放进 dict 的 ``"keys"`` 键，模板写 ``{{ row.keys }}``；
+    Python 先命中 dict 的内建方法，页面显示
+    ``<built-in method keys of dict object at 0x...>``。键名改成 ``changed`` 后修复。
+    """
+    from model.config_audit import ConfigAudit
+
+    session.add(
+        ConfigAudit(
+            section="org",
+            action="save",
+            keys=["技术部"],
+            reason="回归用例",
+            result="ok",
+            detail="改了主管姓名",
+        )
+    )
+    await session.commit()
+
+    response = await admin_client.get("/admin/models")
+
+    assert response.status_code == 200
+    body = response.text
+    assert "built-in method" not in body
+    assert "技术部" in body
