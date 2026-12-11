@@ -212,8 +212,8 @@ def _build_config() -> dict:
             "favicon": "assets/brand/favicon.svg",
             "font": False,
             "features": [
-                "navigation.tabs",
-                "navigation.sections",
+                # 不用顶部横向页签：一级导航放进左侧栏，作为可折叠的全局目录。
+                # 也不能开 navigation.sections —— 它会把一级项固定成不可折叠的标题。
                 "navigation.top",
                 "navigation.tracking",
                 "search.suggest",

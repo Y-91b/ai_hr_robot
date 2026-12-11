@@ -1013,10 +1013,10 @@ body:has(.hr-home) .md-content__inner > h1:first-child {
    右侧收窄一档、字号小一号、去掉底色块，只留一根竖线标记当前位置。
    ========================================================================== */
 
-/* 顶栏 64px + 导航页签 49px = 113px。用 px 写死，避免 rem 基准变化时错位；
-   如果以后改了顶栏高度，只改这一个变量。 */
+/* 只剩顶栏 64px（导航已从顶部横向页签挪进左侧栏，不再占高度）。
+   用 px 写死，避免 rem 基准变化时错位；以后改顶栏高度只改这一个变量。 */
 :root {
-  --hr-chrome: 113px;
+  --hr-chrome: 64px;
 }
 
 @media screen and (min-width: 76.25em) {
@@ -1055,10 +1055,10 @@ body:has(.hr-home) .md-content__inner > h1:first-child {
   }
 
   .md-sidebar--primary .md-nav__link {
-    padding: 0.35rem 0.6rem;
-    border-radius: 8px;
-    font-size: 0.8rem;
-    line-height: 1.5;
+    padding: 0.32rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    line-height: 1.45;
     /* 颜色统一放到文件末尾那段，Material 的同名规则会覆盖这里 */
   }
 
@@ -1072,19 +1072,63 @@ body:has(.hr-home) .md-content__inner > h1:first-child {
     font-weight: 700;
   }
 
-  /* 分组标题只做标签：与侧栏同色（不可见）、不圆角、不参与选中态。
-     Material 用 8px 扩散的阴影当吸顶遮罩（灰色胶囊就是它），
-     这里把阴影改成与侧栏同色，遮罩保留、胶囊消失。 */
-  .md-sidebar--primary .md-nav__item--section > .md-nav__link,
-  .md-sidebar--primary .md-nav__item--nested > .md-nav__link {
-    padding: 0.35rem 0.6rem;
-    border-radius: 0;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: var(--hr-muted);
-    background: var(--hr-card) !important;
-    box-shadow: 0 0 8px 8px var(--hr-card) !important;
+  /* 首页是顶层单页，Material 会给侧栏加 hidden；关掉顶部页签后侧栏是全站
+     唯一的导航入口，桌面端必须显示，否则首页变成死胡同。 */
+  .md-sidebar--primary[hidden] {
+    display: block;
+  }
+
+  /* ---------- 全局目录 · 一级项（原来顶部那排横向页签） ----------
+     关闭 navigation.tabs 后，一级项变成 <label> + 隐藏 checkbox：
+     点一下展开它下面的副目录，再点一下收起。 */
+  .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item {
+    margin-top: 0.28rem;
+  }
+
+  .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item:first-child {
+    margin-top: 0;
+  }
+
+  .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45rem 0.55rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    /* 去掉 Material 给分组标题铺的吸顶遮罩（那团灰色胶囊就是它） */
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Material 的折叠图标在 20px 根字号下偏大，压到 0.9rem 才和文字齐 */
+  .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link .md-nav__icon {
+    width: 0.9rem;
+    height: 0.9rem;
+    opacity: 0.45;
+  }
+
+  .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link:hover {
+    background: var(--hr-blue-soft) !important;
+  }
+
+  .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link:hover .md-nav__icon {
+    opacity: 0.8;
+  }
+
+  /* ---------- 全局目录 · 副目录（紧凑列表） ---------- */
+  .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav {
+    padding: 0.1rem 0 0.35rem;
+  }
+
+  .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav .md-nav__link {
+    padding: 0.28rem 0.5rem 0.28rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 400;
+    line-height: 1.5;
   }
 
   /* ---------- 页内目录：降为辅助 ---------- */
@@ -1155,6 +1199,7 @@ body:has(.hr-home) .md-content__inner > h1:first-child {
    在深色侧栏上几乎看不见。实测把这段放在所有规则之后即恢复正常。
    ========================================================================== */
 
+/* 副目录（二级）：正文灰 */
 .md-sidebar--primary .md-nav__link {
   color: var(--hr-ink) !important;
 }
@@ -1163,7 +1208,33 @@ body:has(.hr-home) .md-content__inner > h1:first-child {
   color: var(--hr-ink-strong) !important;
 }
 
+/* 一级项：比副目录深一档、重一档，才像"全局目录" */
+.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link,
+.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link:hover {
+  color: var(--hr-ink-strong) !important;
+}
+
+/* 当前所在的分组：整条一级项也变主色，一眼知道自己在哪一章 */
+.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--active > .md-nav__link,
+.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--active > .md-nav__link:hover {
+  color: var(--hr-blue) !important;
+}
+
 .md-sidebar--primary .md-nav__link--active,
 .md-sidebar--primary .md-nav__link--active:hover {
   color: var(--hr-blue) !important;
+}
+
+/* 深色模式下 --hr-blue-soft(#13233f) 与侧栏底色(#111c2e) 太接近，
+   选中块几乎看不出来；单独提亮一档，不改全局变量。 */
+[data-md-color-scheme="slate"] .md-sidebar--primary .md-nav__link--active,
+[data-md-color-scheme="slate"] .md-sidebar--primary .md-nav__link--active:hover {
+  background: #1a2c47;
+}
+
+/* 深色模式下 --hr-blue-soft(#13233f) 与侧栏底色(#111c2e) 太接近，
+   选中块几乎看不出来；单独提亮一档，不改全局变量。 */
+[data-md-color-scheme="slate"] .md-sidebar--primary .md-nav__link--active,
+[data-md-color-scheme="slate"] .md-sidebar--primary .md-nav__link--active:hover {
+  background: #1a2c47;
 }
