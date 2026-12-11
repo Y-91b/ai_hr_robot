@@ -1,8 +1,41 @@
 # 部署手册（Linux / Docker / PostgreSQL）
 
-> 适用版本：2026-12-10  
+> 适用版本：2026-12-11<br>
 > 目标：从一台空服务器部署到 `/livez`、`/health`、`/docs`、`/admin` 可用。  
 > 本文所有口令、域名、邮箱均用占位符；不要把真实凭据写进仓库或聊天。
+
+## 0. 两种部署路径
+
+### A. 本机开发 / 演示（最快）
+
+前置：Python 3.11–3.13、Docker（或本机 PostgreSQL 16）。
+
+```bash
+git clone https://github.com/ncepu-iDealStudio/ai-hr-robot.git
+cd ai-hr-robot
+cp .env.example .env
+# 至少设置 ADMIN_PASSWORD、API_TOKEN；演示保持 MAIL_MODE=mock、IM_CHANNEL=email
+# 用 Docker 起 PG 时：POSTGRES_PASSWORD 必须与 DATABASE_URL 里的口令一致
+# 本机演示可设 POSTGRES_PASSWORD=hr；正式环境用强口令并同时改 DATABASE_URL
+docker compose up -d postgres
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e .
+alembic upgrade head
+uvicorn core.main:app --reload
+```
+
+验证：
+
+```bash
+curl -fsS http://127.0.0.1:8000/livez
+curl -fsS http://127.0.0.1:8000/health | python3 -m json.tool
+```
+
+打开 `http://127.0.0.1:8000/admin`，用 `ADMIN_PASSWORD` 登录。
+
+### B. 正式 Linux 部署
+
+按本文第 2–13 节执行：专用用户、生产数据库、`.env`、systemd 或 Docker、TLS、Resend Webhook、备份与回滚。
 
 ## 1. 依赖
 
@@ -51,9 +84,15 @@ GRANT ALL PRIVILEGES ON DATABASE hr_ai_robot TO hr_app;
 DATABASE_URL=postgresql+asyncpg://hr_app:<强随机口令>@127.0.0.1:5432/hr_ai_robot
 ```
 
-## 4. 安装依赖
+## 4. 拉取代码与安装依赖
 
 ```bash
+# 工作室 Gitee（国内推荐）
+git clone https://gitee.com/ncepu-bj/hr-ai-robot.git /opt/hr-ai-robot
+
+# 或 GitHub
+# git clone https://github.com/ncepu-iDealStudio/ai-hr-robot.git /opt/hr-ai-robot
+
 cd /opt/hr-ai-robot
 python3 -m venv .venv
 . .venv/bin/activate
@@ -136,7 +175,7 @@ docker compose up -d --build
 docker compose logs -f app
 ```
 
-注意：`docker-compose.yml` 的 `DATABASE_URL` 是硬编码容器内地址，远程库拓扑需用 override 覆盖，详见 `docs/ops/pg-deployment.md`。
+注意：`docker-compose.yml` 的 `DATABASE_URL` 是硬编码容器内地址，远程库拓扑需用 override 覆盖，详见 [PostgreSQL 运维](PostgreSQL运维.md)。
 
 ## 8. 反向代理 / TLS
 
@@ -181,6 +220,8 @@ pg_dump "$DATABASE_URL" -Fc -f /backup/hr_$(date +%F).dump
 pg_restore -d "$DATABASE_URL" --clean /backup/hr_2026-12-10.dump
 ```
 
+完整恢复顺序、演练清单与权限要求见 [备份与恢复](备份与恢复.md)。
+
 ## 11. 升级与回滚
 
 1. 备份数据库和 `.env`；
@@ -202,6 +243,8 @@ pg_restore -d "$DATABASE_URL" --clean /backup/hr_2026-12-10.dump
 | Resend webhook 401 | 签名密钥不对或使用了重新序列化的 body |
 | 测试卡住 | 确认本机 PG、`TEST_REQUIRE_LOCAL=1`、`--timeout=90` |
 
+更多故障分支见 [故障排查](故障排查.md)。
+
 ## 13. 上线检查清单
 
 - [ ] `ENVIRONMENT=prod`
@@ -209,9 +252,11 @@ pg_restore -d "$DATABASE_URL" --clean /backup/hr_2026-12-10.dump
 - [ ] `config/positions.yaml` 的 `always_pass_names` 已清空
 - [ ] 数据库使用专用账号，口令只在 `.env`
 - [ ] 飞书 `im:resource:upload` 已授权并发布
-- [ ] 产品部/市场部主管邮箱与平台 ID 已配置
+- [ ] 各部门主管邮箱与平台 ID 已配置
+- [ ] 纯邮件模式已设置 `MAIL_ALLOWED_DOMAINS`
 - [ ] `/docs` 生产环境按需关闭或加鉴权
 - [ ] 日志 `var/logs/app.log` 有写入且轮转
 - [ ] 服务由 systemd/Docker 守护，不依赖交互终端
 - [ ] 全量测试在本机隔离 PG 通过
+- [ ] 备份与恢复演练完成
 - [ ] 打 tag（如 `v1.0.0`）

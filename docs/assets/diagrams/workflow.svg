@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="250" viewBox="0 0 1220 250" role="img">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/>
+  </marker>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+    <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"/>
+  </filter>
+</defs>
+<rect width="1220" height="250" fill="#F8FAFC"/>
+<text x="32" y="38" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="20" font-weight="700" fill="#1E293B">一条招聘协调闭环</text>
+<text x="32" y="62" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#64748B">简历进入系统后，六个动作自动衔接；HR 审批是唯一的人工闸门。</text>
+<g filter="url(#shadow)">
+<rect x="32" y="96" width="176" height="118" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+<circle cx="56" cy="120" r="12" fill="#2563EB"/><text x="56" y="125" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#fff">01</text>
+<text x="84" y="125" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="700" fill="#1E293B">收简历</text>
+<text x="84" y="152" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#64748B">邮箱 / 群文件 / 接口</text>
+</g>
+<line x1="210" y1="155.0" x2="228" y2="155.0" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+<g filter="url(#shadow)">
+<rect x="230" y="96" width="176" height="118" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+<circle cx="254" cy="120" r="12" fill="#2563EB"/><text x="254" y="125" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#fff">02</text>
+<text x="282" y="125" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="700" fill="#1E293B">解析与筛选</text>
+<text x="282" y="152" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#64748B">规则 + 大模型双路</text>
+</g>
+<line x1="408" y1="155.0" x2="426" y2="155.0" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+<g filter="url(#shadow)">
+<rect x="428" y="96" width="176" height="118" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+<circle cx="452" cy="120" r="12" fill="#2563EB"/><text x="452" y="125" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#fff">03</text>
+<text x="480" y="125" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="700" fill="#1E293B">按部门打包</text>
+<text x="480" y="152" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#64748B">摘要 + 简历 ZIP</text>
+</g>
+<line x1="606" y1="155.0" x2="624" y2="155.0" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+<g filter="url(#shadow)">
+<rect x="626" y="96" width="176" height="118" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+<circle cx="650" cy="120" r="12" fill="#2563EB"/><text x="650" y="125" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#fff">04</text>
+<text x="678" y="125" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="700" fill="#1E293B">主管反馈</text>
+<text x="678" y="152" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#64748B">名单 + 面试时间</text>
+</g>
+<line x1="804" y1="155.0" x2="822" y2="155.0" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+<g filter="url(#shadow)">
+<rect x="824" y="96" width="176" height="118" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+<circle cx="848" cy="120" r="12" fill="#2563EB"/><text x="848" y="125" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#fff">05</text>
+<text x="876" y="125" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="700" fill="#1E293B">HR 审批</text>
+<text x="876" y="152" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#64748B">确认后才发送</text>
+</g>
+<line x1="1002" y1="155.0" x2="1020" y2="155.0" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+<g filter="url(#shadow)">
+<rect x="1022" y="96" width="176" height="118" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+<circle cx="1046" cy="120" r="12" fill="#2563EB"/><text x="1046" y="125" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#fff">06</text>
+<text x="1074" y="125" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="700" fill="#1E293B">候选人回执</text>
+<text x="1074" y="152" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#64748B">确认 / 改期 / 放弃</text>
+</g>
+</svg>

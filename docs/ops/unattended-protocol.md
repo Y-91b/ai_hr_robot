@@ -109,7 +109,7 @@ curl -s http://127.0.0.1:8000/health
 | `var/outbox/mail/*.eml` | mock 模式下所有出站邮件（内容与真实发送完全一致，I-11） |
 | `var/packages/` | 发给主管的简历打包结果 |
 | `var/resumes/` | 收进来的简历原件（带时间戳前缀，避免重名） |
-| `GET /api/v1/recruitment/candidates` | 候选人列表（含状态、分数、筛选明细） |
+| `GET /api/v1/recruitment/candidates` | 候选人查询 API（含状态、分数、筛选明细；不是候选人管理 UI） |
 | `GET /api/v1/recruitment/messages?direction=outbound` | 机器人到底发了什么（审计用） |
 
 关键日志锚点：

@@ -1,8 +1,8 @@
-# 交付报告（AI-HR 招聘协调系统）
+# 交付报告（AI-HR 简历筛选与面试邀约自动化系统）
 
-> 生成时间：2026-12-11  
-> 代码基线：`33fff92b0715edad7dfbb0ff8c410c8c8de5c26a`  
-> 交付 HEAD（含报告/脱敏）：`8c405a44d3fc3149099549c0fd4ced29a811864b`  
+> 生成时间：2026-12-11
+> 代码基线：`33fff92b0715edad7dfbb0ff8c410c8c8de5c26a`
+> 交付 HEAD（含报告/脱敏）：`8c405a44d3fc3149099549c0fd4ced29a811864b`
 > 项目路径：`/home/user/Dev/Projects/pyproject/hr_ai_robot`
 
 ## 1. 结论

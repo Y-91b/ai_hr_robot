@@ -1,0 +1,1240 @@
+/* AI-HR 文档站视觉系统
+ * 设计基线来自 UI/UX Pro Max 2.15.0：
+ * Minimalism / Swiss Style，slate + link blue，Noto Sans SC 优先，
+ * 低装饰、强层次、4.5:1 对比度、可见焦点、响应式 390/768/1024/1440。
+ */
+
+:root {
+  --hr-ink: #1e293b;
+  --hr-ink-strong: #0f172a;
+  --hr-muted: #64748b;
+  --hr-muted-2: #475569;
+  --hr-line: #e2e8f0;
+  --hr-line-strong: #cbd5e1;
+  --hr-bg: #f8fafc;
+  --hr-card: #ffffff;
+  --hr-blue: #2563eb;
+  --hr-blue-dark: #1d4ed8;
+  --hr-blue-soft: #eff6ff;
+  --hr-cyan: #0891b2;
+  --hr-violet: #7c3aed;
+  --hr-green: #059669;
+  --hr-amber: #b45309;
+  --hr-red: #b91c1c;
+  --hr-radius: 14px;
+  --hr-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+  --hr-font: "Inter", "Segoe UI", -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+  --hr-mono: "SFMono-Regular", "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+}
+
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #ffffff;
+  --md-primary-fg-color--light: #ffffff;
+  --md-primary-fg-color--dark: #f1f5f9;
+  --md-primary-bg-color: #0f172a;
+  --md-accent-fg-color: #2563eb;
+  --md-accent-fg-color--transparent: rgba(37, 99, 235, 0.1);
+  --md-default-bg-color: #f8fafc;
+  --md-default-fg-color: #1e293b;
+  --md-default-fg-color--light: #475569;
+  --md-default-fg-color--lighter: #64748b;
+  --md-typeset-a-color: #2563eb;
+  --md-code-bg-color: #f1f5f9;
+  --md-footer-bg-color: #0f172a;
+  --md-footer-bg-color--dark: #0b1220;
+}
+
+[data-md-color-scheme="slate"] {
+  --hr-ink: #e2e8f0;
+  --hr-ink-strong: #f8fafc;
+  --hr-muted: #94a3b8;
+  --hr-muted-2: #cbd5e1;
+  --hr-line: #263247;
+  --hr-line-strong: #334155;
+  --hr-bg: #0b1220;
+  --hr-card: #111c2e;
+  --hr-blue-soft: #13233f;
+  --md-primary-fg-color: #0b1220;
+  --md-primary-fg-color--light: #0b1220;
+  --md-primary-fg-color--dark: #0b1220;
+  --md-primary-bg-color: #e2e8f0;
+  --md-accent-fg-color: #60a5fa;
+  --md-accent-fg-color--transparent: rgba(96, 165, 250, 0.12);
+  --md-default-bg-color: #0b1220;
+  --md-default-fg-color: #e2e8f0;
+  --md-default-fg-color--light: #cbd5e1;
+  --md-default-fg-color--lighter: #94a3b8;
+  --md-typeset-a-color: #60a5fa;
+  --md-code-bg-color: #111c2e;
+  --md-footer-bg-color: #070d18;
+  --md-footer-bg-color--dark: #070d18;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--hr-font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------- 顶栏与导航 ---------- */
+.md-header {
+  background: var(--hr-card);
+  color: var(--hr-ink-strong);
+  box-shadow: 0 1px 0 var(--hr-line);
+}
+
+.md-header[data-md-state="shadow"] {
+  box-shadow: 0 1px 0 var(--hr-line), 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+
+.md-header__title {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.md-tabs {
+  background: var(--hr-card);
+  border-bottom: 1px solid var(--hr-line);
+}
+
+.md-tabs__link {
+  color: var(--hr-muted-2);
+  font-weight: 600;
+  opacity: 1;
+}
+
+.md-tabs__link:hover,
+.md-tabs__link--active {
+  color: var(--hr-blue);
+}
+
+.md-tabs__link--active {
+  box-shadow: inset 0 -2px 0 var(--hr-blue);
+}
+
+.md-nav__title {
+  font-weight: 700;
+  color: var(--hr-ink-strong);
+}
+
+.md-nav__link {
+  font-size: 0.75rem;
+}
+
+.md-nav__link--active,
+.md-nav__link:hover {
+  color: var(--hr-blue);
+}
+
+.md-search__form {
+  border-radius: 10px;
+  background: var(--hr-bg);
+  border: 1px solid var(--hr-line);
+}
+
+.md-search__form:hover {
+  background: var(--hr-card);
+  border-color: var(--hr-line-strong);
+}
+
+/* ---------- 正文 ---------- */
+.md-main {
+  background: var(--hr-bg);
+}
+
+.md-content {
+  background: transparent;
+}
+
+.md-grid {
+  max-width: 88rem;
+}
+
+.md-sidebar--primary,
+.md-sidebar--secondary {
+  width: 11rem;
+}
+
+.md-content__inner {
+  padding-bottom: 3.5rem;
+}
+
+.md-typeset {
+  font-size: 0.8rem;
+  line-height: 1.8;
+  color: var(--hr-ink);
+}
+
+@media screen and (min-width: 76.25em) {
+  .md-typeset {
+    font-size: 0.85rem;
+  }
+}
+
+.md-typeset h1 {
+  font-size: 2.1rem;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--hr-ink-strong);
+  margin-bottom: 0.7rem;
+}
+
+.md-typeset h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--hr-ink-strong);
+  margin-top: 2.4rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--hr-line);
+}
+
+.md-typeset h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--hr-ink-strong);
+  margin-top: 1.7rem;
+}
+
+.md-typeset h4 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--hr-ink-strong);
+}
+
+.md-typeset a {
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.md-typeset a:hover {
+  border-bottom-color: currentColor;
+}
+
+.md-typeset p,
+.md-typeset li {
+  color: var(--hr-ink);
+}
+
+.md-typeset strong {
+  color: var(--hr-ink-strong);
+  font-weight: 700;
+}
+
+.md-typeset hr {
+  border-bottom-color: var(--hr-line);
+}
+
+.md-typeset blockquote {
+  border-left: 3px solid var(--hr-line-strong);
+  color: var(--hr-muted-2);
+  padding-left: 1rem;
+}
+
+/* ---------- 表格 ---------- */
+.md-typeset table:not([class]) {
+  border: 1px solid var(--hr-line);
+  border-radius: 10px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  font-size: 0.73rem;
+  background: var(--hr-card);
+  box-shadow: none;
+}
+
+.md-typeset table:not([class]) th {
+  background: #f1f5f9;
+  color: var(--hr-ink-strong);
+  font-weight: 700;
+  border-bottom: 1px solid var(--hr-line);
+}
+
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) th {
+  background: #162238;
+}
+
+.md-typeset table:not([class]) td {
+  border-top: 1px solid var(--hr-line);
+}
+
+.md-typeset table:not([class]) tr:hover {
+  background: var(--hr-blue-soft);
+}
+
+/* ---------- 代码 ---------- */
+.md-typeset code {
+  font-family: var(--hr-mono);
+  font-size: 0.78em;
+  background: var(--md-code-bg-color);
+  border-radius: 5px;
+  padding: 0.12em 0.35em;
+}
+
+.md-typeset pre > code {
+  border-radius: 10px;
+  border: 1px solid var(--hr-line);
+  font-size: 0.74rem;
+  line-height: 1.65;
+}
+
+.md-clipboard {
+  color: var(--hr-muted);
+}
+
+/* ---------- 提示块 ---------- */
+.md-typeset .admonition,
+.md-typeset details {
+  border: 1px solid var(--hr-line);
+  border-left: 3px solid var(--hr-blue);
+  border-radius: 10px;
+  background: var(--hr-card);
+  box-shadow: none;
+  font-size: 0.76rem;
+}
+
+.md-typeset .admonition-title,
+.md-typeset summary {
+  background: transparent;
+  font-weight: 700;
+  color: var(--hr-ink-strong);
+}
+
+.md-typeset .admonition.warning,
+.md-typeset details.warning {
+  border-left-color: #d97706;
+}
+
+.md-typeset .admonition.danger,
+.md-typeset details.danger {
+  border-left-color: #dc2626;
+}
+
+.md-typeset .admonition.tip,
+.md-typeset details.tip {
+  border-left-color: #059669;
+}
+
+.md-typeset .admonition.info,
+.md-typeset details.info {
+  border-left-color: #0891b2;
+}
+
+/* ---------- 图片 ---------- */
+.md-typeset img {
+  border: 1px solid var(--hr-line);
+  border-radius: 10px;
+  background: var(--hr-card);
+}
+
+.hr-figure {
+  margin: 1.6rem 0 2rem;
+}
+
+.hr-figure img {
+  width: 100%;
+  height: auto;
+  box-shadow: var(--hr-shadow);
+}
+
+.hr-figure figcaption {
+  margin-top: 0.55rem;
+  font-size: 0.7rem;
+  line-height: 1.6;
+  color: var(--hr-muted);
+}
+
+.md-typeset img {
+  cursor: zoom-in;
+}
+
+.hr-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: rgba(8, 15, 28, 0.88);
+  cursor: zoom-out;
+}
+
+.hr-lightbox img {
+  max-width: 96vw;
+  max-height: 92vh;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+}
+
+.hr-diagram {
+  margin: 1.6rem 0;
+  padding: 0.8rem;
+  border: 1px solid var(--hr-line);
+  border-radius: var(--hr-radius);
+  background: var(--hr-card);
+}
+
+.hr-diagram img {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
+/* ---------- 首页 ---------- */
+body:has(.hr-home) .md-content__inner {
+  max-width: 76rem;
+  padding-left: 1.2rem;
+  padding-right: 1.2rem;
+}
+
+body:has(.hr-home) .md-content__inner > h1:first-child {
+  display: none;
+}
+
+.hr-home {
+  color: var(--hr-ink);
+}
+
+.hr-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 3rem;
+  align-items: center;
+  padding: 3.2rem 0 2.6rem;
+  border-bottom: 1px solid var(--hr-line);
+}
+
+.hr-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.28rem 0.65rem;
+  border: 1px solid var(--hr-line);
+  border-radius: 999px;
+  background: var(--hr-card);
+  color: var(--hr-muted-2);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.hr-eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hr-blue);
+}
+
+.hr-title {
+  margin: 1rem 0 0.9rem;
+  font-size: clamp(2.2rem, 4.2vw, 3.45rem);
+  line-height: 1.14;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--hr-ink-strong);
+}
+
+.hr-title em {
+  font-style: normal;
+  color: var(--hr-blue);
+}
+
+.hr-sub {
+  max-width: 36rem;
+  margin: 0 0 1.4rem;
+  color: var(--hr-muted-2);
+  font-size: 0.95rem;
+  line-height: 1.85;
+}
+
+.hr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.2rem;
+}
+
+.hr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.35rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 9px;
+  border: 1px solid var(--hr-line-strong);
+  background: var(--hr-card);
+  color: var(--hr-ink-strong) !important;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-decoration: none !important;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.hr-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--hr-blue);
+}
+
+.hr-btn--primary {
+  background: var(--hr-blue);
+  border-color: var(--hr-blue);
+  color: #ffffff !important;
+}
+
+.hr-btn--primary:hover {
+  background: var(--hr-blue-dark);
+  border-color: var(--hr-blue-dark);
+}
+
+.hr-btn--ghost {
+  background: transparent;
+}
+
+.hr-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.3rem;
+  color: var(--hr-muted);
+  font-size: 0.68rem;
+}
+
+.hr-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.hr-meta span::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--hr-green);
+}
+
+.hr-panel {
+  border: 1px solid var(--hr-line);
+  border-radius: 18px;
+  background: var(--hr-card);
+  box-shadow: var(--hr-shadow);
+  padding: 1.1rem;
+}
+
+.hr-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.1rem 0.2rem 0.8rem;
+  border-bottom: 1px solid var(--hr-line);
+}
+
+.hr-panel-head strong {
+  font-size: 0.78rem;
+}
+
+.hr-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.hr-live::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.hr-panel-step {
+  display: flex;
+  gap: 0.65rem;
+  padding: 0.66rem 0.2rem;
+  border-bottom: 1px dashed var(--hr-line);
+}
+
+.hr-panel-step:last-child {
+  border-bottom: 0;
+}
+
+.hr-panel-num {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: var(--hr-blue-soft);
+  color: var(--hr-blue);
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.hr-panel-step b {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--hr-ink-strong);
+}
+
+.hr-panel-step small {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--hr-muted);
+  font-size: 0.64rem;
+  line-height: 1.5;
+}
+
+.hr-section {
+  padding: 2.8rem 0 0.6rem;
+}
+
+.hr-kicker {
+  color: var(--hr-blue);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hr-section h2 {
+  margin: 0.35rem 0 0.45rem;
+  padding: 0;
+  border: 0;
+  font-size: 1.55rem;
+  letter-spacing: -0.02em;
+}
+
+.hr-section-lead {
+  max-width: 44rem;
+  margin: 0 0 1.3rem;
+  color: var(--hr-muted-2);
+  font-size: 0.82rem;
+}
+
+.hr-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.hr-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hr-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.hr-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem;
+  border: 1px solid var(--hr-line);
+  border-radius: var(--hr-radius);
+  background: var(--hr-card);
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.hr-card:hover {
+  border-color: #bfdbfe;
+  transform: translateY(-2px);
+  box-shadow: var(--hr-shadow);
+}
+
+.hr-card h3 {
+  margin: 0.15rem 0 0;
+  font-size: 0.82rem;
+}
+
+.hr-card p {
+  margin: 0;
+  color: var(--hr-muted-2);
+  font-size: 0.71rem;
+  line-height: 1.7;
+}
+
+.hr-card a {
+  margin-top: auto;
+  padding-top: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.hr-role {
+  position: relative;
+  padding-left: 1.15rem;
+}
+
+.hr-role::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.95rem;
+  bottom: 0.95rem;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--hr-blue);
+}
+
+.hr-role--hr::before { background: var(--hr-blue); }
+.hr-role--supervisor::before { background: var(--hr-cyan); }
+.hr-role--candidate::before { background: var(--hr-violet); }
+.hr-role--it::before { background: #475569; }
+
+.hr-role-tag {
+  color: var(--hr-muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hr-flow {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0 0.4rem;
+}
+
+.hr-flow-item {
+  position: relative;
+  padding: 0.85rem 0.7rem;
+  border: 1px solid var(--hr-line);
+  border-radius: 10px;
+  background: var(--hr-card);
+}
+
+.hr-flow-item b {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--hr-ink-strong);
+}
+
+.hr-flow-item small {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--hr-muted);
+  font-size: 0.62rem;
+  line-height: 1.5;
+}
+
+.hr-flow-item::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -0.5rem;
+  width: 0.5rem;
+  border-top: 1px solid var(--hr-line-strong);
+}
+
+.hr-flow-item:last-child::after {
+  display: none;
+}
+
+.hr-callout {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid #bfdbfe;
+  border-radius: var(--hr-radius);
+  background: var(--hr-blue-soft);
+  color: var(--hr-ink);
+  font-size: 0.74rem;
+  line-height: 1.75;
+}
+
+.hr-callout strong {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: var(--hr-blue-dark);
+}
+
+.hr-callout--warn {
+  border-color: #fde68a;
+  background: #fffbeb;
+}
+
+.hr-callout--warn strong {
+  color: var(--hr-amber);
+}
+
+.hr-stat {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+
+.hr-stat div {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--hr-line);
+  border-radius: 10px;
+  background: var(--hr-card);
+}
+
+.hr-stat b {
+  display: block;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: var(--hr-ink-strong);
+}
+
+.hr-stat small {
+  color: var(--hr-muted);
+  font-size: 0.63rem;
+}
+
+.hr-steps {
+  counter-reset: hr-step;
+  display: grid;
+  gap: 0.55rem;
+  margin: 1rem 0;
+}
+
+.hr-step {
+  counter-increment: hr-step;
+  display: grid;
+  grid-template-columns: 1.55rem minmax(0, 1fr);
+  gap: 0.65rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--hr-line);
+  border-radius: 10px;
+  background: var(--hr-card);
+}
+
+.hr-step::before {
+  content: counter(hr-step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  background: var(--hr-ink-strong);
+  color: #ffffff;
+  font-size: 0.64rem;
+  font-weight: 800;
+}
+
+.hr-step b {
+  display: block;
+  font-size: 0.74rem;
+}
+
+.hr-step span {
+  display: block;
+  margin-top: 0.12rem;
+  color: var(--hr-muted-2);
+  font-size: 0.69rem;
+  line-height: 1.65;
+}
+
+.hr-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 2.6rem 0 1rem;
+  padding: 1.2rem 1.3rem;
+  border-radius: var(--hr-radius);
+  background: var(--hr-ink-strong);
+  color: #e2e8f0;
+}
+
+.hr-cta h2 {
+  margin: 0 0 0.2rem;
+  padding: 0;
+  border: 0;
+  color: #ffffff;
+  font-size: 1.05rem;
+}
+
+.hr-cta p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.72rem;
+}
+
+.hr-cta .hr-btn {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0f172a !important;
+}
+
+/* ---------- 页脚 ---------- */
+.md-footer {
+  background: var(--md-footer-bg-color);
+}
+
+.md-footer-meta {
+  background: var(--md-footer-bg-color--dark);
+}
+
+/* ---------- 深色模式细节 ---------- */
+[data-md-color-scheme="slate"] .md-header,
+[data-md-color-scheme="slate"] .md-tabs {
+  background: #0b1220;
+}
+
+[data-md-color-scheme="slate"] .hr-live {
+  background: #052e2b;
+  color: #6ee7b7;
+}
+
+[data-md-color-scheme="slate"] .hr-callout {
+  border-color: #1e3a5f;
+  background: #0f1d33;
+}
+
+[data-md-color-scheme="slate"] .hr-callout--warn {
+  border-color: #78350f;
+  background: #271a06;
+}
+
+[data-md-color-scheme="slate"] .hr-card:hover {
+  border-color: #2563eb;
+}
+
+/* ---------- 响应式 ---------- */
+@media screen and (max-width: 76.25em) {
+  .hr-hero {
+    gap: 2rem;
+  }
+  .hr-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hr-flow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hr-flow-item:nth-child(3)::after {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 60em) {
+  .hr-hero {
+    grid-template-columns: 1fr;
+    padding-top: 2.2rem;
+  }
+  .hr-panel {
+    max-width: 34rem;
+  }
+  .hr-grid,
+  .hr-grid--2 {
+    grid-template-columns: 1fr;
+  }
+  .hr-stat {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 44.9375em) {
+  body:has(.hr-home) .md-content__inner {
+    padding-left: 0.8rem;
+    padding-right: 0.8rem;
+  }
+  .hr-title {
+    font-size: 2.05rem;
+  }
+  .hr-hero {
+    padding-top: 1.4rem;
+    gap: 1.4rem;
+  }
+  .hr-actions .hr-btn {
+    flex: 1 1 auto;
+  }
+  .hr-grid--4 {
+    grid-template-columns: 1fr;
+  }
+  .hr-flow {
+    grid-template-columns: 1fr;
+  }
+  .hr-flow-item::after {
+    display: none;
+  }
+  .hr-cta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .hr-meta {
+    gap: 0.55rem 1rem;
+  }
+  .md-typeset h1 {
+    font-size: 1.7rem;
+  }
+  .md-typeset h2 {
+    font-size: 1.25rem;
+  }
+  .md-typeset table:not([class]) {
+    font-size: 0.68rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   通栏侧边栏 + 页内目录降噪（2026-12-11）
+   --------------------------------------------------------------------------
+   问题：左侧全局目录原来只有 176px 宽，浮在留白里，四周都是空隙，
+   看起来像贴纸而不是导航；右侧页内目录反而更宽更亮，主次颠倒。
+   改法：左侧改成贴着视口左边、从顶栏下方一直通到底部的整条侧栏；
+   右侧收窄一档、字号小一号、去掉底色块，只留一根竖线标记当前位置。
+   ========================================================================== */
+
+/* 只剩顶栏 64px（导航已从顶部横向页签挪进左侧栏，不再占高度）。
+   用 px 写死，避免 rem 基准变化时错位；以后改顶栏高度只改这一个变量。 */
+:root {
+  --hr-chrome: 64px;
+}
+
+@media screen and (min-width: 76.25em) {
+  /* 主区域不再留上边距，侧栏才能和顶栏连成一条 */
+  .md-main__inner {
+    margin-top: 0;
+    min-height: calc(100vh - var(--hr-chrome));
+  }
+
+  /* ---------- 全局目录：通栏 ---------- */
+  .md-sidebar--primary {
+    position: sticky;
+    top: var(--hr-chrome);
+    height: calc(100vh - var(--hr-chrome));
+    width: 248px;
+    margin-left: calc(50% - 50vw); /* 向左拉到视口边缘 */
+    padding: 0;
+    background: var(--hr-card);
+    border-right: 1px solid var(--hr-line);
+  }
+
+  .md-sidebar--primary .md-sidebar__scrollwrap {
+    margin: 0;
+    height: 100%;
+    padding: 1.3rem 0.9rem 1.6rem 1.2rem;
+  }
+
+  /* Material 默认给目录留了裁切用的右内边距，通栏后不需要 */
+  .md-sidebar--primary .md-sidebar__inner {
+    padding-right: 0;
+  }
+
+  /* 抽屉里那行站点名，桌面端顶栏已有 */
+  .md-sidebar--primary .md-nav--primary > .md-nav__title {
+    display: none;
+  }
+
+  .md-sidebar--primary .md-nav__link {
+    padding: 0.32rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    line-height: 1.45;
+    /* 颜色统一放到文件末尾那段，Material 的同名规则会覆盖这里 */
+  }
+
+  .md-sidebar--primary .md-nav__link:hover {
+    background: var(--hr-blue-soft);
+  }
+
+  .md-sidebar--primary .md-nav__link--active,
+  .md-sidebar--primary .md-nav__link--active:hover {
+    background: var(--hr-blue-soft);
+    font-weight: 700;
+  }
+
+  /* 首页是顶层单页，Material 会给侧栏加 hidden；关掉顶部页签后侧栏是全站
+     唯一的导航入口，桌面端必须显示，否则首页变成死胡同。 */
+  .md-sidebar--primary[hidden] {
+    display: block;
+  }
+
+  /* ---------- 全局目录 · 一级项（原来顶部那排横向页签） ----------
+     关闭 navigation.tabs 后，一级项变成 <label> + 隐藏 checkbox：
+     点一下展开它下面的副目录，再点一下收起。 */
+  .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item {
+    margin-top: 0.28rem;
+  }
+
+  .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item:first-child {
+    margin-top: 0;
+  }
+
+  .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45rem 0.55rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    /* 去掉 Material 给分组标题铺的吸顶遮罩（那团灰色胶囊就是它） */
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Material 的折叠图标在 20px 根字号下偏大，压到 0.9rem 才和文字齐 */
+  .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link .md-nav__icon {
+    width: 0.9rem;
+    height: 0.9rem;
+    opacity: 0.45;
+  }
+
+  .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link:hover {
+    background: var(--hr-blue-soft) !important;
+  }
+
+  .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link:hover .md-nav__icon {
+    opacity: 0.8;
+  }
+
+  /* ---------- 全局目录 · 副目录（紧凑列表） ---------- */
+  .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav {
+    padding: 0.1rem 0 0.35rem;
+  }
+
+  .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav .md-nav__link {
+    padding: 0.28rem 0.5rem 0.28rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  /* ---------- 页内目录：降为辅助 ---------- */
+  .md-sidebar--secondary {
+    width: 230px; /* 比全局目录窄，但保证中文条目不折行 */
+    padding-top: 1.3rem;
+  }
+
+  /* 正文单行不要过长（约 45 个汉字），大屏居中收窄；首页是卡片布局，不受限 */
+  .md-content__inner {
+    max-width: 40rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  body:has(.hr-home) .md-content__inner {
+    max-width: none;
+  }
+
+  /* Material 给正文写了固定的 1.2rem 左边距，这里改成左右居中 */
+  [dir="ltr"] .md-sidebar--primary:not([hidden]) ~ .md-content > .md-content__inner,
+  [dir="rtl"] .md-sidebar--primary:not([hidden]) ~ .md-content > .md-content__inner {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .md-sidebar--secondary .md-nav--secondary > .md-nav__title {
+    padding: 0 0 0.5rem 0.7rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--hr-muted);
+  }
+
+  /* 只给第一层目录画竖线，避免嵌套出现多条 */
+  .md-nav--secondary > .md-nav__list {
+    border-left: 1px solid var(--hr-line);
+  }
+
+  .md-nav--secondary .md-nav__link {
+    padding: 0.28rem 0 0.28rem 0.5rem;
+    font-size: 0.74rem;
+    line-height: 1.6;
+    color: var(--hr-muted);
+    border-radius: 0;
+  }
+
+  .md-nav--secondary .md-nav__link:hover {
+    color: var(--hr-blue);
+    background: none;
+  }
+
+  .md-nav--secondary .md-nav__link--active,
+  .md-nav--secondary .md-nav__link--active:hover {
+    margin-left: -1px;
+    box-shadow: inset 2px 0 0 var(--hr-blue);
+    color: var(--hr-blue);
+    font-weight: 700;
+    background: none;
+  }
+}
+
+/* ==========================================================================
+   侧栏文字颜色（必须写在文件末尾）
+   --------------------------------------------------------------------------
+   Material 的 .md-nav__link / .md-nav__item--section 系列规则会覆盖写在
+   媒体查询里的同名声明，结果深色模式下侧栏文字仍停留在浅色主题的深灰，
+   在深色侧栏上几乎看不见。实测把这段放在所有规则之后即恢复正常。
+   ========================================================================== */
+
+/* 副目录（二级）：正文灰 */
+.md-sidebar--primary .md-nav__link {
+  color: var(--hr-ink) !important;
+}
+
+.md-sidebar--primary .md-nav__link:hover {
+  color: var(--hr-ink-strong) !important;
+}
+
+/* 一级项：比副目录深一档、重一档，才像"全局目录" */
+.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link,
+.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link:hover {
+  color: var(--hr-ink-strong) !important;
+}
+
+/* 当前所在的分组：整条一级项也变主色，一眼知道自己在哪一章 */
+.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--active > .md-nav__link,
+.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--active > .md-nav__link:hover {
+  color: var(--hr-blue) !important;
+}
+
+.md-sidebar--primary .md-nav__link--active,
+.md-sidebar--primary .md-nav__link--active:hover {
+  color: var(--hr-blue) !important;
+}
+
+/* 深色模式下 --hr-blue-soft(#13233f) 与侧栏底色(#111c2e) 太接近，
+   选中块几乎看不出来；单独提亮一档，不改全局变量。 */
+[data-md-color-scheme="slate"] .md-sidebar--primary .md-nav__link--active,
+[data-md-color-scheme="slate"] .md-sidebar--primary .md-nav__link--active:hover {
+  background: #1a2c47;
+}
+
+/* 深色模式下 --hr-blue-soft(#13233f) 与侧栏底色(#111c2e) 太接近，
+   选中块几乎看不出来；单独提亮一档，不改全局变量。 */
+[data-md-color-scheme="slate"] .md-sidebar--primary .md-nav__link--active,
+[data-md-color-scheme="slate"] .md-sidebar--primary .md-nav__link--active:hover {
+  background: #1a2c47;
+}
