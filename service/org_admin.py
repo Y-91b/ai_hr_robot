@@ -70,6 +70,10 @@ class DeptStatus:
     positions: int = 0
     in_flight: int = 0
     supervisor_id: int | None = None
+    #: 配置文件里的预置账号/预置群（来自 positions.yaml ∪ departments.d/）。
+    #: 只用来和绑定值对照展示，不参与发送决策。
+    preset_external_id: str = ""
+    preset_chat_id: str = ""
     extra: dict[str, Any] = field(default_factory=dict)
 
 
@@ -136,9 +140,20 @@ async def department_status(
     """一次查库，拼出每个部门的只读状态。查库失败时返回空字典（页面照样能开）。"""
     out: dict[str, DeptStatus] = {}
     for department in departments:
+        supervisor = getattr(department, "supervisor", None)
+        if supervisor is None:
+            preset_external = preset_chat = ""
+        elif channel == "dingtalk":
+            preset_external = (supervisor.dingtalk_user_id or "").strip()
+            preset_chat = (supervisor.dingtalk_chat_id or "").strip()
+        else:
+            preset_external = (supervisor.feishu_open_id or "").strip()
+            preset_chat = (supervisor.feishu_chat_id or "").strip()
         out[department.name] = DeptStatus(
             department=department.name,
             positions=len(getattr(department, "positions", []) or []),
+            preset_external_id=preset_external,
+            preset_chat_id=preset_chat,
         )
 
     try:

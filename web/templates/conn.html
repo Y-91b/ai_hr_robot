@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% set is_im = only != 'email' %}
 {% set is_mail = only != 'im' %}
-{% block title %}{{ '办公软件配置' if only == 'im' else ('邮箱' if only == 'email' else '连接与凭证') }}{% endblock %}
+{% block title %}{{ '办公软件配置' if only == 'im' else ('邮箱配置' if only == 'email' else '连接与凭证') }}{% endblock %}
 
-{% block page_title %}{{ '办公软件配置' if only == 'im' else ('邮箱' if only == 'email' else '连接与凭证') }}{% endblock %}
+{% block page_title %}{{ '办公软件配置' if only == 'im' else ('邮箱配置' if only == 'email' else '连接与凭证') }}{% endblock %}
 {% block page_desc %}
   {% if only == 'im' %}
     飞书 / 钉钉的凭证都在这里。两个平台可以都填，真正生效的只有「主通知平台」那一套。

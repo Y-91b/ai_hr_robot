@@ -50,7 +50,11 @@
     <div class="f"><label>岗位描述</label><textarea name="description" rows="3">{{ row.description }}</textarea></div>
     <div class="f"><label>筛选规则 JSON</label>
       <textarea name="screening_json" rows="12" class="mono">{{ row.screening | tojson(indent=2) }}</textarea>
-      <div class="hint">hard_conditions / weighted / semantic_weight / always_pass_names 都在这里。</div>
+      <div class="hint">hard_conditions / weighted / semantic_weight / always_pass_names 都在这里。规则为空时，保存会按上面的名称/关键词/描述自动生成。</div>
+      <div class="drawer-acts">
+        <button class="btn" type="button" data-gen-rules>生成筛选规则</button>
+        <span class="hint" data-gen-hint>按上面的名称/关键词/描述/及格线生成，生成后请核对再保存。</span>
+      </div>
     </div>
     <div class="f"><label>改动原因</label><input type="text" name="reason" maxlength="200" placeholder="审计里会记录"></div>
     <div class="drawer-acts"><button class="btn primary" type="submit">保存岗位</button></div>
@@ -71,10 +75,62 @@
     <div class="f"><label>招聘人数</label><input type="text" name="headcount" value="1"></div>
     <div class="f"><label>关键词（逗号分隔）</label><input type="text" name="keywords" placeholder="后端,Python,FastAPI"></div>
     <div class="f"><label>及格线</label><input type="text" name="threshold" value="60"></div>
+    <div class="f"><label>岗位描述</label><textarea name="description" rows="3" placeholder="一两句话说明职责与要求，生成筛选规则时会用到"></textarea></div>
     <div class="f"><label>筛选规则 JSON</label>
       <textarea name="screening_json" rows="8" class="mono">{"hard_conditions": [], "weighted": [], "semantic_weight": 0, "always_pass_names": [], "threshold": 60}</textarea>
+      <div class="hint">留空保存时会按上面的要求自动生成筛选规则（调用模型需几秒）；想先看效果就点下面按钮。</div>
+      <div class="drawer-acts">
+        <button class="btn" type="button" data-gen-rules>生成筛选规则</button>
+        <span class="hint" data-gen-hint>按上面的名称/关键词/描述/及格线生成，生成后请核对再保存。</span>
+      </div>
     </div>
     <div class="drawer-acts"><button class="btn primary" type="submit">创建岗位</button></div>
   </form>
 </details>
+
+<script>
+(function () {
+  async function generate(btn) {
+    var form = btn.closest('form');
+    if (!form) return;
+    var target = form.querySelector('textarea[name="screening_json"]');
+    var hint = form.querySelector('[data-gen-hint]');
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '生成中…';
+    if (hint) hint.textContent = '正在调用模型，最长可能要十几秒…';
+    try {
+      var resp = await fetch('/admin/positions/generate', {
+        method: 'POST',
+        body: new URLSearchParams(new FormData(form)),
+        credentials: 'same-origin'
+      });
+      var data = await resp.json();
+      if (!data.ok) {
+        if (hint) hint.textContent = data.error || '生成失败';
+        else alert(data.error || '生成失败');
+        return;
+      }
+      target.value = JSON.stringify(data.screening, null, 2);
+      if (hint) {
+        hint.textContent = data.source === 'llm'
+          ? '已用大模型生成（语义权重 ' + (data.screening.semantic_weight || 0) + '%），核对后点保存。'
+          : '模型暂不可用，已按关键词/年限规则兜底生成，核对后点保存。';
+      }
+    } catch (err) {
+      if (hint) hint.textContent = '生成失败：' + err;
+      else alert('生成失败：' + err);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  }
+  document.querySelectorAll('button[data-gen-rules]').forEach(function (btn) {
+    btn.addEventListener('click', function (event) {
+      event.preventDefault();
+      generate(btn);
+    });
+  });
+})();
+</script>
 {% endblock %}

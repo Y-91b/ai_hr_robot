@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import json
 import secrets
+import time
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -38,6 +39,9 @@ class FeishuClient:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self._client: Any = None
+        #: tenant_access_token 缓存：(token, 过期时间戳)。身份校验是只读小请求，
+        #: 单独缓存避免每次保存配置都重新申请 token。
+        self._token_cache: tuple[str, float] | None = None
 
     # ------------------------------------------------------------------ SDK
     @property
@@ -64,6 +68,115 @@ class FeishuClient:
             .build()
         )
         return self._client
+
+    # ------------------------------------------------------- 身份查询（只读）
+    async def _tenant_token(self) -> str:
+        """取 tenant_access_token，进程内缓存到过期前 5 分钟。"""
+        cached = self._token_cache
+        if cached and cached[1] > time.time() + 300:
+            return cached[0]
+
+        import httpx
+
+        async with httpx.AsyncClient(timeout=10.0) as http:
+            response = await http.post(
+                "https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal",
+                json={
+                    "app_id": self.settings.feishu_app_id,
+                    "app_secret": self.settings.feishu_app_secret,
+                },
+            )
+        data = response.json() if response.content else {}
+        code = int(data.get("code", -1))
+        if code != 0 or not data.get("tenant_access_token"):
+            raise ConfigurationError(
+                f"获取 tenant_access_token 失败：code={data.get('code')} msg={data.get('msg')}"
+            )
+        token = str(data["tenant_access_token"])
+        expire = float(data.get("expire") or 7200)
+        self._token_cache = (token, time.time() + expire)
+        return token
+
+    async def lookup_open_id(self, open_id: str) -> tuple[bool, str, str]:
+        """校验 open_id 是否属于当前应用，尽量带回姓名。
+
+        返回 ``(valid, name, error)``：
+
+        - ``valid=False``：飞书明确拒绝。典型是 ``99992361 open_id cross app``，
+          这种 ID 存进配置也发不出消息，保存时就该拦住；
+        - 网络异常：返回 ``valid=True`` 且 ``error`` 说明「未校验」，
+          不让飞书抖动挡住正常配置。
+        """
+        value = (open_id or "").strip()
+        if not value:
+            return False, "", "open_id 为空"
+        if not self.settings.feishu_live:
+            return True, "", ""
+
+        import httpx
+
+        try:
+            token = await self._tenant_token()
+            async with httpx.AsyncClient(timeout=10.0) as http:
+                response = await http.get(
+                    f"https://open.feishu.cn/open-apis/contact/v3/users/{value}",
+                    params={"user_id_type": "open_id"},
+                    headers={"Authorization": f"Bearer {token}"},
+                )
+            data = response.json() if response.content else {}
+        except Exception as exc:  # noqa: BLE001 - 校验失败不该挡住保存
+            logger.warning(
+                "feishu.open_id.check_failed",
+                extra=log_extra(open_id=value[-8:], error=str(exc)),
+            )
+            return True, "", f"未能校验（{exc}）"
+
+        code = int(data.get("code") or 0)
+        if code == 0:
+            user = (data.get("data") or {}).get("user") or {}
+            return True, str(user.get("name") or ""), ""
+        if code == 99992361:
+            return False, "", "该 open_id 属于其他飞书应用（跨应用无效）"
+        return False, "", f"飞书返回 code={code} msg={data.get('msg') or ''}".strip()
+
+    async def chat_member_name(self, chat_id: str, open_id: str) -> str:
+        """按群成员反查姓名；查不到返回空串（只用于展示，不阻断绑定）。"""
+        chat = (chat_id or "").strip()
+        target = (open_id or "").strip()
+        if not (chat and target) or not self.settings.feishu_live:
+            return ""
+
+        import httpx
+
+        try:
+            token = await self._tenant_token()
+            async with httpx.AsyncClient(timeout=10.0) as http:
+                response = await http.get(
+                    f"https://open.feishu.cn/open-apis/im/v1/chats/{chat}/members",
+                    params={"member_id_type": "open_id", "page_size": 100},
+                    headers={"Authorization": f"Bearer {token}"},
+                )
+            data = response.json() if response.content else {}
+        except Exception as exc:  # noqa: BLE001 - 姓名查不到不影响绑定
+            logger.warning(
+                "feishu.chat_member.failed",
+                extra=log_extra(chat_id=chat, error=str(exc)),
+            )
+            return ""
+
+        if int(data.get("code") or 0) != 0:
+            logger.warning(
+                "feishu.chat_member.rejected",
+                extra=log_extra(
+                    chat_id=chat,
+                    error=f"code={data.get('code')} msg={data.get('msg')}",
+                ),
+            )
+            return ""
+        for item in (data.get("data") or {}).get("items") or []:
+            if str(item.get("member_id") or "") == target:
+                return str(item.get("name") or "")
+        return ""
 
     # ------------------------------------------------------------ 出站：统一入口
     # 群机器人用 webhook 发消息、不需要 app 凭证；上传文件仍走 app 身份（im/v1/files）。

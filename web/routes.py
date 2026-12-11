@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request
-from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
 from config.settings import Settings
@@ -229,6 +229,9 @@ async def _org_rows(
                 # 没绑的钉钉部门会显示成「飞书 open_id」，让人往错的地方填。
                 "channel": (info.channel if info and info.channel else settings.im_channel),
                 "external_id": info.external_id if info else "",
+                # 配置里的预置值：和上面的绑定值并排展示，不一致时页面要提醒。
+                "preset_external_id": info.preset_external_id if info else "",
+                "preset_chat_id": info.preset_chat_id if info else "",
                 "in_flight": info.in_flight if info else 0,
                 "has_draft": draft_path is not None,
                 "draft_file": draft_path.name if draft_path else "",
@@ -409,6 +412,17 @@ async def org_save(
             dingtalk_chat_id=str(sup_dingtalk_groups[idx]) if idx < len(sup_dingtalk_groups) else "",
         )
 
+    # 预置 open_id 先过一遍身份校验：从别的应用抄来的 ID（跨应用）存进来也发不出
+    # 消息，必须在保存时拦住，否则又是一次「保存成功但永远发不出去」。
+    if settings.im_is_feishu:
+        for department, draft in entries.items():
+            value = (draft.feishu_open_id or "").strip()
+            if not value:
+                continue
+            ok, _name, error = await container.feishu.lookup_open_id(value)
+            if not ok:
+                return await _fail(f"「{department}」的飞书 open_id 校验失败：{error}")
+
     try:
         written = config_admin.write_department_drafts(
             entries,
@@ -489,6 +503,14 @@ async def org_new(
         feishu_chat_id=str(form.get("sup_feishu_group") or "").strip(),
         dingtalk_chat_id=str(form.get("sup_dingtalk_group") or "").strip(),
     )
+    # 与 org_save 同一道身份校验：跨应用 open_id 存了也发不出去。
+    if settings.im_is_feishu and (entry.feishu_open_id or "").strip():
+        ok, _name, error = await container.feishu.lookup_open_id(entry.feishu_open_id)
+        if not ok:
+            return _redirect_with_error(
+                request, "org", f"飞书 open_id 校验失败：{error}"
+            )
+
     try:
         config_admin.write_department_drafts(
             {department: entry},
@@ -688,6 +710,52 @@ async def positions_page(
     )
 
 
+def _position_rules_text(
+    *,
+    title: str,
+    department: str,
+    headcount: str,
+    keywords: str,
+    description: str,
+    threshold: str,
+) -> str:
+    """把页面填的岗位信息拼成一段 JD 文本，供筛选规则生成使用。"""
+    return "\n".join(
+        part
+        for part in (
+            f"岗位名称：{title}" if title else "",
+            f"所属部门：{department}" if department else "",
+            f"招聘人数：{headcount}" if headcount else "",
+            f"岗位关键词：{keywords}" if keywords else "",
+            f"岗位描述：{description}" if description else "",
+            f"及格线：{threshold}" if threshold else "",
+        )
+        if part
+    )
+
+
+async def _generate_screening(
+    *, settings: Settings, llm: object, jd: str, threshold: str
+) -> tuple[dict[str, Any], str]:
+    """按 JD 文本生成筛选规则，返回 ``(screening, 来源)``。
+
+    复用飞书岗位录入的解析器：模型不可用时它自己退回关键词/年限规则，
+    不会返回空规则。及格线始终以页面填的为准。
+    """
+    from service.job_intake import JobIntakeService
+
+    intake = JobIntakeService(settings=settings, llm=llm)  # type: ignore[arg-type]
+    position = await intake.parse(jd[:2000])
+    screening = position.screening.model_dump(mode="json")
+    try:
+        screening["threshold"] = max(
+            0.0, min(100.0, float(threshold or screening.get("threshold") or 60))
+        )
+    except ValueError:
+        pass
+    return screening, intake.last_source
+
+
 @router.post("/admin/positions", response_class=HTMLResponse, include_in_schema=False)
 async def positions_save(
     request: Request,
@@ -712,7 +780,38 @@ async def positions_save(
         screening = json.loads(str(form.get("screening_json") or "{}"))
         if not isinstance(screening, dict):
             raise ValueError("筛选规则必须是 JSON 对象")
-        screening["threshold"] = float(str(form.get("threshold") or screening.get("threshold") or 60))
+        threshold_value = str(form.get("threshold") or screening.get("threshold") or 60)
+        # 规则为空（新增岗位的骨架模板）时，按上面填的要求自动生成一份再保存：
+        # 否则骨架 = 没有硬条件、没有加权项 = 所有简历 100 分全过，等于没筛。
+        auto_source = ""
+        if not screening.get("hard_conditions") and not screening.get("weighted"):
+            jd = _position_rules_text(
+                title=str(form.get("title") or "").strip(),
+                department=str(form.get("department") or "").strip(),
+                headcount=str(form.get("headcount") or "").strip(),
+                keywords="，".join(keywords),
+                description=str(form.get("description") or "").strip(),
+                threshold=threshold_value,
+            )
+            if len(jd) < 8:
+                return _redirect_with_error(
+                    request,
+                    "positions",
+                    "筛选规则为空，且岗位名称/关键词/描述太少，无法自动生成。请补充描述后再保存。",
+                )
+            try:
+                screening, auto_source = await _generate_screening(
+                    settings=settings,
+                    llm=services.container.llm,
+                    jd=jd,
+                    threshold=threshold_value,
+                )
+            except Exception as exc:  # noqa: BLE001 - 生成失败要说清原因
+                logger.error("admin.positions_auto_rules_failed", extra={"error": str(exc)})
+                return _redirect_with_error(
+                    request, "positions", f"筛选规则为空，自动生成失败：{exc}"
+                )
+        screening["threshold"] = float(threshold_value)
         payload = {
             "code": code,
             "title": str(form.get("title") or "").strip(),
@@ -732,9 +831,70 @@ async def positions_save(
         section="positions",
         keys=[code],
         reason=str(form.get("reason") or "").strip() or "在配置台修改岗位与筛选规则",
-        detail=f"岗位 {code}（{payload['title']}）已更新",
+        detail=(
+            f"岗位 {code}（{payload['title']}）已更新"
+            + (
+                "；筛选规则由大模型自动生成"
+                if auto_source == "llm"
+                else "；筛选规则按关键词/年限规则自动生成"
+                if auto_source == "rule"
+                else ""
+            )
+        ),
     )
     return RedirectResponse(f"/admin/positions?saved=1&code={code}", status_code=303)
+
+
+@router.post("/admin/positions/generate", include_in_schema=False)
+async def positions_generate(
+    request: Request,
+    settings: Settings = Depends(get_settings_dep),
+) -> Response:
+    """按页面填的岗位信息生成筛选规则 JSON。
+
+    只回填到编辑框，不保存：生成结果必须由人核对后再点保存。复用飞书岗位录入
+    那条链路的解析器（``JobIntakeService.parse``），模型不可用时它会自动退回
+    关键词/年限规则，不会生成空规则。
+    """
+    blocked = _guard(request, settings)
+    if blocked is not None:
+        return blocked
+
+    form = await request.form()
+    title = str(form.get("title") or "").strip()
+    department = str(form.get("department") or "").strip()
+    headcount = str(form.get("headcount") or "1").strip()
+    keywords = str(form.get("keywords") or "").strip()
+    description = str(form.get("description") or "").strip()
+    threshold = str(form.get("threshold") or "60").strip()
+
+    jd = _position_rules_text(
+        title=title,
+        department=department,
+        headcount=headcount,
+        keywords=keywords,
+        description=description,
+        threshold=threshold,
+    )
+    if len(jd) < 8:
+        return JSONResponse(
+            {"ok": False, "error": "先填岗位名称、关键词或岗位描述，再生成规则。"},
+            status_code=400,
+        )
+
+    container = get_container()
+    from service.job_intake import JobIntakeError
+
+    try:
+        screening, _source = await _generate_screening(
+            settings=settings, llm=container.llm, jd=jd, threshold=threshold
+        )
+    except JobIntakeError as exc:
+        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+    except Exception as exc:  # noqa: BLE001 - 直接把原因回给页面
+        logger.error("admin.positions_generate_failed", extra={"error": str(exc)})
+        return JSONResponse({"ok": False, "error": f"生成失败：{exc}"}, status_code=500)
+    return JSONResponse({"ok": True, "screening": screening, "source": _source})
 
 
 @router.post("/admin/departments/unbind", response_class=HTMLResponse, include_in_schema=False)
@@ -782,6 +942,104 @@ async def org_unbind(
 
         return RedirectResponse(f"/admin/org?unbound=1&dept={quote(department)}", status_code=303)
     return RedirectResponse("/admin/org?unbound=1", status_code=303)
+
+
+@router.post("/admin/org/solidify", response_class=HTMLResponse, include_in_schema=False)
+async def org_solidify(
+    request: Request,
+    settings: Settings = Depends(get_settings_dep),
+    services: Services = Depends(get_services),
+) -> Response:
+    """把当前 IM 绑定（账号 + 群 + 姓名）固化成配置预置。
+
+    绑定本身仍以数据库为准，发送时依旧「绑定优先」；这里只是把运行期绑定抄进
+    ``departments.d/``，让配置自我描述，并在解绑后仍有同一个兜底对象。
+    姓名会从飞书群成员接口重新解析一次（数据库里的 name 可能是配置旧值）。
+    """
+    if not auth.is_configured(settings):
+        return _render(request, "setup_required.html", page="login")
+    if not _logged_in(request, settings):
+        return RedirectResponse("/admin/login", status_code=303)
+
+    form = await request.form()
+    department = str(form.get("dept") or "").strip()
+    container = get_container()
+    known = [d.name for d in container.company_config.departments]
+    if department not in known:
+        return _redirect_with_error(request, "org", f"部门「{department}」不存在，刷新后重试")
+    if str(form.get("confirm") or "") != "1":
+        return _redirect_with_error(
+            request, "org", "固化配置会覆盖预置姓名/账号，需要二次确认：请重新点一次并确认"
+        )
+
+    status = await org_admin.department_status(
+        services.session,
+        container.company_config.departments,
+        fallback_chat_id=settings.default_chat_id,
+        channel=settings.im_channel,
+    )
+    info = status.get(department)
+    if info is None or not info.external_id:
+        return _redirect_with_error(
+            request, "org", f"「{department}」还没有生效的 IM 绑定，先让主管绑定并由 HR 确认"
+        )
+
+    current = next(d.supervisor for d in container.company_config.departments if d.name == department)
+    # 姓名以「这个账号在群里叫什么」为准：数据库里的 name 可能还是配置里的旧名字。
+    resolved_name = ""
+    if settings.im_is_feishu and info.chat_id:
+        resolved_name = await container.feishu.chat_member_name(info.chat_id, info.external_id)
+    entry = SupervisorDraft(
+        name=resolved_name or (current.name or ""),
+        title=current.title or "",
+        email=current.email or "",
+        feishu_open_id=current.feishu_open_id or "",
+        dingtalk_user_id=current.dingtalk_user_id or "",
+        feishu_chat_id=current.feishu_chat_id or "",
+        dingtalk_chat_id=current.dingtalk_chat_id or "",
+    )
+    if settings.im_channel == "dingtalk":
+        entry.dingtalk_user_id = info.external_id
+        entry.dingtalk_chat_id = info.chat_id or ""
+    else:
+        entry.feishu_open_id = info.external_id
+        entry.feishu_chat_id = info.chat_id or ""
+
+    try:
+        config_admin.write_department_drafts(
+            {department: entry},
+            draft_dir=config_admin.default_draft_dir(settings.config_path),
+            known_departments=known,
+            channel=settings.im_channel,
+        )
+    except ConfigError as exc:
+        return _redirect_with_error(request, "org", str(exc))
+    except OSError as exc:
+        logger.error("admin.org_solidify_write_failed", extra={"error": str(exc)})
+        return _redirect_with_error(request, "org", f"写入草稿文件失败：{exc}")
+
+    try:
+        await services.orchestrator.sync_config()
+    except Exception as exc:  # noqa: BLE001 - 草稿已落盘，要让人知道没生效
+        logger.error("admin.org_solidify_sync_failed", extra={"error": str(exc)})
+        return _redirect_with_error(request, "org", f"草稿已写入，但重新加载配置失败：{exc}")
+
+    await config_service.write_audit(
+        services.session,
+        section="org",
+        action="solidify",
+        keys=[department],
+        reason="把 IM 绑定固化为配置预置",
+        detail=(
+            f"「{department}」预置姓名→{entry.name or '（空）'}，"
+            f"预置账号→…{info.external_id[-6:]}，预置群→{info.chat_id or '（空）'}"
+        ),
+    )
+    logger.info("admin.org_solidified", extra={"department": department})
+
+    from urllib.parse import quote
+
+    return RedirectResponse(f"/admin/org?saved=1&dept={quote(department)}", status_code=303)
 
 
 @router.post("/admin/departments/draft/delete", response_class=HTMLResponse, include_in_schema=False)

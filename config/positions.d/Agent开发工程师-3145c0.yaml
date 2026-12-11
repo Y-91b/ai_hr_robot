@@ -1,0 +1,33 @@
+# 由配置台生成：岗位与筛选覆盖草稿
+code: Agent开发工程师
+title: Agent开发工程师
+department: 技术部
+headcount: 1
+description: ''
+keywords:
+- RAG、LLM、Redis
+screening:
+  threshold: 60.0
+  hard_conditions: []
+  weighted:
+  - field: skills
+    weight: 40.0
+    operator: contains_any
+    value:
+    - RAG
+    label: 熟悉RAG检索增强生成
+  - field: skills
+    weight: 35.0
+    operator: contains_any
+    value:
+    - LLM
+    label: 熟悉LLM大模型相关技术
+  - field: skills
+    weight: 25.0
+    operator: contains_any
+    value:
+    - Redis
+    label: 熟悉Redis
+  semantic_weight: 0.0
+  always_pass_names: []
+  rule_version: v1-ai

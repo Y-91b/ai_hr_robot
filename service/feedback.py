@@ -323,8 +323,12 @@ class FeedbackService:
         # HR 本人不一定登记在 supervisors 表里（表里通常只有部门主管）：
         # 只要 FEISHU_OPEN_ID 对得上 HR 配置，就借用任一有职位的主管身份，
         # 这样 HR 在群里问「现在有哪些候选人」也能被正常回答。
+        # 但这是「借用身份」而不是「绑定」：后面判断「你已经绑定了某部门」时
+        # 必须把它排除，否则 HR 说一句「绑定产品部」会被误判成已绑定市场部。
+        borrowed_identity = False
         if supervisor is None and _same_actor(self._hr_user_id(inbound), inbound):
             supervisor = await self._any_supervisor()
+            borrowed_identity = True
         if supervisor is None:
             # 第一步：是不是在认领身份（「绑定技术部」）。
             # 这是「上线后 HR 不用碰 open_id」的唯一入口，必须排在兜底回话之前，
@@ -362,7 +366,9 @@ class FeedbackService:
 
         # 已经认出来的主管又说「绑定市场部」：拦住并解释，别让它掉进普通排期解析里
         # 变成一句「没看懂您的安排」——那会让人以为绑定失败，反复重试。
-        rebind = await self._try_bind_supervisor(inbound, current=supervisor)
+        rebind = await self._try_bind_supervisor(
+            inbound, current=None if borrowed_identity else supervisor
+        )
         if rebind is not None:
             await self.session.commit()
             return rebind
@@ -2420,6 +2426,14 @@ class FeedbackService:
             chat_id=chat_id,
         )
         await self.session.flush()
+
+        # 配置里没写主管姓名时，用飞书群成员姓名回填一次：页面能直接看到
+        # 「这个 ID 是谁」。只填空值，不覆盖人工设置的姓名/称呼。
+        if channel == Channel.FEISHU and not (supervisor.name or "").strip():
+            member_name = await self.notification.feishu.chat_member_name(chat_id, open_id)
+            if member_name:
+                supervisor.name = member_name
+                await self.session.flush()
 
         # 职位行上的 supervisor_open_id 是冗余字段（历史代码靠它做邮件回信匹配），
         # 只对飞书投影：钉钉 userId 写进去会让后续按邮箱回信的主管匹配失败。

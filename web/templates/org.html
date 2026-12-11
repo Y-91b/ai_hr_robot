@@ -86,6 +86,14 @@
     <span class="note">{{ rows|length }} 个部门 · 点部门名进配置</span>
   </div>
 
+  <div class="card-p" style="padding-bottom:2px">
+    <div class="f" style="max-width:380px">
+      <input type="search" id="dept-search" autocomplete="off"
+             placeholder="搜索部门 / 主管 / 邮箱 / 群 ID">
+    </div>
+    <div class="hint" id="dept-search-hint"></div>
+  </div>
+
   <table class="tbl depttbl">
     <colgroup>
       <col style="width:19%">
@@ -146,6 +154,7 @@
         <td class="r">
           <a class="btn sm" href="?dept={{ row.name|urlencode }}" data-open="{{ loop.index0 }}">编辑配置</a>
           {% if row.state == 'approved' %}
+          <button class="btn sm" type="submit" form="solidify-{{ loop.index }}">固化配置</button>
           <button class="btn sm danger" type="submit" form="unbind-{{ loop.index }}">解绑主管</button>
           {% endif %}
         </td>
@@ -273,11 +282,33 @@
         <span class="v mono">{{ '…' + row.external_id[-6:] if row.external_id else '无' }}</span>
       </div>
       <div class="kv">
+        <span class="k">预置账号</span>
+        <span class="v mono">{{ row.preset_external_id or '未配置' }}</span>
+      </div>
+      <div class="kv">
+        <span class="k">预置部门群</span>
+        <span class="v mono">{{ row.preset_chat_id or '未配置' }}</span>
+      </div>
+
+      {% if row.state == 'approved' and row.preset_external_id and row.external_id and row.preset_external_id != row.external_id %}
+      <div class="alert">配置预置的是 …{{ row.preset_external_id[-6:] }}，实际发送给 …{{ row.external_id[-6:] }}。绑定优先，预置只在解绑后生效。</div>
+      {% endif %}
+      {% if row.state == 'approved' and row.preset_chat_id and row.chat_id and row.preset_chat_id != row.chat_id %}
+      <div class="alert">配置预置群 …{{ row.preset_chat_id[-8:] }} 与当前生效群 …{{ row.chat_id[-8:] }} 不一致，绑定群优先。</div>
+      {% endif %}
+      <div class="kv">
         <span class="k">在流程里的简历</span>
         <span class="v">{{ row.in_flight }} 份</span>
       </div>
 
       <div class="rotip">部门群可在此预置；主管自助绑定时会覆盖为实际群。解绑会清掉运行期绑定，预置值保留。</div>
+
+      {% if row.state == 'approved' and row.external_id %}
+      <div class="drawer-acts">
+        <button class="btn" type="submit" form="solidify-{{ loop.index }}">把当前绑定固化为预置</button>
+      </div>
+      <div class="rotip">固化只改配置：姓名、预置账号、预置群对齐当前绑定；绑定关系本身不变。</div>
+      {% endif %}
 
       {% if row.state != 'approved' and not row.chat_id %}
       <div class="alert">主管还没绑定账号，也没有预置部门群，<b>简历包不会派出</b>。</div>
@@ -290,6 +321,13 @@
 {# 解绑 / 删除草稿各自一个表单，放在主表单和抽屉外面：#}
 {# HTML 不允许 form 嵌套，按钮用 form 属性指过来即可。服务端还要再要一次 confirm=1。 #}
 {% for row in rows %}
+{% if row.state == 'approved' and row.external_id %}
+<form method="post" action="/admin/org/solidify" id="solidify-{{ loop.index }}" style="display:none"
+      onsubmit="return confirm('把「{{ row.name }}」当前的绑定固化为配置预置？\n会用绑定账号…{{ row.external_id[-6:] }} 覆盖预置账号，并把预置姓名改成该账号在群里的名字。\n绑定关系本身不变，解绑后仍会发给这个人。');">
+  <input type="hidden" name="dept" value="{{ row.name }}">
+  <input type="hidden" name="confirm" value="1">
+</form>
+{% endif %}
 {% if row.state == 'approved' %}
 <form method="post" action="/admin/org/unbind" id="unbind-{{ loop.index }}" style="display:none"
       onsubmit="return confirm('解绑「{{ row.name }}」的主管 {{ row.supervisor.name }}？\n解绑后他不再收到简历包，需要重新绑定并等 HR 同意才能恢复。');">
@@ -308,6 +346,31 @@
 
 <script>
 (function () {
+  // 部门列表搜索：只过滤表格行，抽屉原样保留（按索引打开，不依赖可见性）。
+  var search = document.getElementById('dept-search');
+  var searchHint = document.getElementById('dept-search-hint');
+  if (search) {
+    var allRows = Array.prototype.slice.call(
+      document.querySelectorAll('.depttbl tbody tr')
+    );
+    var dataRows = allRows.filter(function (tr) { return !tr.querySelector('td[colspan]'); });
+    search.addEventListener('input', function () {
+      var q = search.value.trim().toLowerCase();
+      var shown = 0;
+      dataRows.forEach(function (tr) {
+        var extra = Array.prototype.map
+          .call(tr.querySelectorAll('[title]'), function (el) { return el.getAttribute('title'); })
+          .join(' ');
+        var hit = !q || (tr.textContent + ' ' + extra).toLowerCase().indexOf(q) !== -1;
+        tr.style.display = hit ? '' : 'none';
+        if (hit) shown += 1;
+      });
+      if (searchHint) {
+        searchHint.textContent = q ? '匹配 ' + shown + ' / ' + dataRows.length + ' 个部门' : '';
+      }
+    });
+  }
+
   var scrim = document.querySelector('[data-scrim]');
   var drawers = Array.prototype.slice.call(document.querySelectorAll('[data-drawer]'));
   var open = null;

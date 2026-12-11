@@ -1,0 +1,73 @@
+# 由配置台生成：岗位与筛选覆盖草稿
+code: algorithm_engineer
+title: 算法工程师
+department: 技术部
+headcount: 1
+description: 负责简历解析、人岗匹配与信息抽取算法的研发，要求掌握 PyTorch/TensorFlow， 有 NLP 或大模型落地经验，硕士及以上学历。
+keywords:
+- 算法、机器学习、深度学习、NLP、大模型、PyTorch
+screening:
+  threshold: 60.0
+  hard_conditions:
+  - field: education_level
+    operator: gte
+    value: 硕士
+    label: 硕士及以上学历
+  - field: school
+    operator: any_of
+    value:
+    - 清华大学
+    - 北京大学
+    - 浙江大学
+    - 上海交通大学
+    - 北京邮电大学
+    - 华中科技大学
+    - 电子科技大学
+    - 西安电子科技大学
+    - 中国科学院大学
+    label: 毕业院校须为重点院校
+  - field: years_experience
+    operator: gte
+    value: 2
+    label: 2 年以上算法相关经验
+  weighted:
+  - field: skills
+    weight: 50.0
+    operator: contains_any
+    value:
+    - PyTorch
+    - TensorFlow
+    - 深度学习
+    - NLP
+    - 自然语言处理
+    - CV
+    - 大模型
+    - Transformer
+    - LLM
+    label: 算法栈匹配度
+  - field: project_highlights
+    weight: 30.0
+    operator: contains_any
+    value:
+    - 论文
+    - 竞赛
+    - Kaggle
+    - 顶会
+    - 上线
+    - 落地
+    - 召回
+    label: 项目与研究成果
+  - field: major
+    weight: 20.0
+    operator: any_of
+    value:
+    - 人工智能
+    - 计算机
+    - 数学
+    - 统计
+    - 自动化
+    - 模式识别
+    label: 专业相关性
+  semantic_weight: 35.0
+  always_pass_names: []
+  rule_version: v1
