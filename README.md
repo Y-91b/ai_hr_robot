@@ -116,7 +116,7 @@ python scripts/doctor.py
 
 | 文档 | 内容 |
 |---|---|
-| [在线文档站](https://ncepu-idealstudio.github.io/hr-ai-robot/) | 工作室 GitHub Pages，内容由 `docs/` 精选页面构建 |
+| [在线文档站](https://ncepu-idealstudio.github.io/ai-hr-robot/) | 工作室 GitHub Pages 独立项目站 |
 | [快速开始（非技术版）](docs/guide/快速开始_非技术版.md) | 给 HR/主管：从登录到试跑，含常见问题与名词表 |
 | [产品介绍](docs/product/产品介绍.md) | 定位、角色、闭环、边界 |
 | [部署手册](docs/ops/deployment.md) | Linux/Docker、PG、TLS、备份、上线清单 |
@@ -130,25 +130,17 @@ python scripts/doctor.py
 
 ### 文档站（GitHub Pages，工作室仓库）
 
-在线地址：<https://ncepu-idealstudio.github.io/hr-ai-robot/>。
+在线地址：<https://ncepu-idealstudio.github.io/ai-hr-robot/>。
 
-当前发布在工作室站点仓库 `ncepu-iDealStudio/ncepu-iDealStudio.github.io` 的
-`/hr-ai-robot/` 子路径，不占用个人仓库，也不修改 Fast-Https 现有页面。
-源文件仍是 `docs/` 下的 Markdown，`scripts/build_docs_site.py` 只挑选对外页面并改写站内链接；
+由工作室仓库 `ncepu-iDealStudio/ai-hr-robot` 的 `docs-pages` 工作流构建并发布，
+发布源为 GitHub Actions。源文件仍是 `docs/` 下的 Markdown，
+`scripts/build_docs_site.py` 只挑选对外页面并改写站内链接；
 交付报告、质量审计、设计稿不进入站点。
 
 ```bash
 pip install "mkdocs-material>=9.5"
 python scripts/build_docs_site.py
 cd site_src && mkdocs serve   # 本地预览
-```
-
-更新线上子路径时，用工作室站点地址重新构建，把 `site_src/site/` 的内容复制到
-`ncepu-iDealStudio.github.io` 仓库的 `static/hr-ai-robot/` 后提交即可：
-
-```bash
-DOCS_SITE_URL="https://ncepu-idealstudio.github.io/hr-ai-robot/" python scripts/build_docs_site.py
-cd site_src && mkdocs build --strict
 ```
 
 发布由 `.github/workflows/docs-pages.yml` 完成。首次启用需要在 GitHub 仓库
