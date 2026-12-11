@@ -25,6 +25,16 @@ def test_no_duplicate_test_function_names() -> None:
     assert duplicates == {}, f"存在会被静默覆盖的同名测试：{duplicates}"
 
 
+def test_docs_site_builds_without_broken_internal_links(tmp_path) -> None:
+    """发布的文档站必须能生成，且已发布页面之间没有指向未收录文档的链接。"""
+    from scripts.build_docs_site import PAGES, build
+
+    out = build(tmp_path / "site_src")
+    for _source, site_path, _title in PAGES:
+        assert (out / "content" / site_path).is_file(), f"站点缺少页面：{site_path}"
+    assert (out / "mkdocs.yml").is_file()
+
+
 def test_no_plaintext_database_password_in_tracked_configs() -> None:
     """仓库内配置/示例不允许出现带真实口令的 DATABASE_URL 形态。"""
     roots = [TESTS_DIR.parent / "config", TESTS_DIR.parent / ".env.example"]

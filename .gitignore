@@ -26,3 +26,7 @@ config/positions.d/_pending/
 config/departments.d/
 # 公司/HR/邮箱/调度的覆盖层（配置台「公司与邮箱」页生成），同样属于运行期状态。
 config/company.d/
+
+# 文档站的构建产物：每次由 scripts/build_docs_site.py 从 docs/ 重新生成，
+# 提交进仓库只会制造两份会漂移的正文。
+site_src/

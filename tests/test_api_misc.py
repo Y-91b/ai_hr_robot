@@ -60,6 +60,8 @@ def test_repository_has_no_frontend_files() -> None:
     （2026-12-10 新增，配 ``ADMIN_PASSWORD`` 才打得开），由服务端直接渲染，
     不含任何 JS 框架、不需要构建步骤——它和「前端工程」是两件事，
     对应的鉴权与渲染有 ``tests/test_admin_web.py`` 专门覆盖。
+    ``site_src/`` 是 ``scripts/build_docs_site.py`` 生成的文档站产物
+    （已被 .gitignore 忽略），同理不是业务前端，不参与本检查。
     """
     ignored_parts = {
         ".venv",
@@ -69,6 +71,7 @@ def test_repository_has_no_frontend_files() -> None:
         ".pytest_cache",
         "output",
         "templates",
+        "site_src",
     }
     offenders: list[Path] = []
     for path in BASE_DIR.rglob("*"):
