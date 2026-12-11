@@ -23,7 +23,7 @@
   --hr-red: #b91c1c;
   --hr-radius: 14px;
   --hr-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
-  --hr-font: "Noto Sans SC", "Inter", "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+  --hr-font: "Inter", "Segoe UI", -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif;
   --hr-mono: "SFMono-Regular", "JetBrains Mono", Consolas, "Liberation Mono", monospace;
 }
 
@@ -128,7 +128,7 @@ body {
 }
 
 .md-nav__link {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .md-nav__link--active,
@@ -171,18 +171,18 @@ body {
 
 .md-typeset {
   font-size: 0.8rem;
-  line-height: 1.85;
+  line-height: 1.8;
   color: var(--hr-ink);
 }
 
 @media screen and (min-width: 76.25em) {
   .md-typeset {
-    font-size: 0.82rem;
+    font-size: 0.85rem;
   }
 }
 
 .md-typeset h1 {
-  font-size: 2rem;
+  font-size: 2.1rem;
   line-height: 1.25;
   font-weight: 800;
   letter-spacing: -0.025em;
@@ -191,7 +191,7 @@ body {
 }
 
 .md-typeset h2 {
-  font-size: 1.35rem;
+  font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: -0.015em;
   color: var(--hr-ink-strong);
@@ -201,14 +201,14 @@ body {
 }
 
 .md-typeset h3 {
-  font-size: 1.02rem;
+  font-size: 1.1rem;
   font-weight: 700;
   color: var(--hr-ink-strong);
   margin-top: 1.7rem;
 }
 
 .md-typeset h4 {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   font-weight: 700;
   color: var(--hr-ink-strong);
 }
@@ -984,10 +984,10 @@ body:has(.hr-home) .md-content__inner > h1:first-child {
     gap: 0.55rem 1rem;
   }
   .md-typeset h1 {
-    font-size: 1.6rem;
+    font-size: 1.7rem;
   }
   .md-typeset h2 {
-    font-size: 1.18rem;
+    font-size: 1.25rem;
   }
   .md-typeset table:not([class]) {
     font-size: 0.68rem;
@@ -1002,4 +1002,168 @@ body:has(.hr-home) .md-content__inner > h1:first-child {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ==========================================================================
+   通栏侧边栏 + 页内目录降噪（2026-12-11）
+   --------------------------------------------------------------------------
+   问题：左侧全局目录原来只有 176px 宽，浮在留白里，四周都是空隙，
+   看起来像贴纸而不是导航；右侧页内目录反而更宽更亮，主次颠倒。
+   改法：左侧改成贴着视口左边、从顶栏下方一直通到底部的整条侧栏；
+   右侧收窄一档、字号小一号、去掉底色块，只留一根竖线标记当前位置。
+   ========================================================================== */
+
+/* 顶栏 64px + 导航页签 49px = 113px。用 px 写死，避免 rem 基准变化时错位；
+   如果以后改了顶栏高度，只改这一个变量。 */
+:root {
+  --hr-chrome: 113px;
+}
+
+@media screen and (min-width: 76.25em) {
+  /* 主区域不再留上边距，侧栏才能和顶栏连成一条 */
+  .md-main__inner {
+    margin-top: 0;
+    min-height: calc(100vh - var(--hr-chrome));
+  }
+
+  /* ---------- 全局目录：通栏 ---------- */
+  .md-sidebar--primary {
+    position: sticky;
+    top: var(--hr-chrome);
+    height: calc(100vh - var(--hr-chrome));
+    width: 248px;
+    margin-left: calc(50% - 50vw); /* 向左拉到视口边缘 */
+    padding: 0;
+    background: var(--hr-card);
+    border-right: 1px solid var(--hr-line);
+  }
+
+  .md-sidebar--primary .md-sidebar__scrollwrap {
+    margin: 0;
+    height: 100%;
+    padding: 1.3rem 0.9rem 1.6rem 1.2rem;
+  }
+
+  /* Material 默认给目录留了裁切用的右内边距，通栏后不需要 */
+  .md-sidebar--primary .md-sidebar__inner {
+    padding-right: 0;
+  }
+
+  /* 抽屉里那行站点名，桌面端顶栏已有 */
+  .md-sidebar--primary .md-nav--primary > .md-nav__title {
+    display: none;
+  }
+
+  .md-sidebar--primary .md-nav__link {
+    padding: 0.35rem 0.6rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    /* 颜色统一放到文件末尾那段，Material 的同名规则会覆盖这里 */
+  }
+
+  .md-sidebar--primary .md-nav__link:hover {
+    background: var(--hr-blue-soft);
+  }
+
+  .md-sidebar--primary .md-nav__link--active,
+  .md-sidebar--primary .md-nav__link--active:hover {
+    background: var(--hr-blue-soft);
+    font-weight: 700;
+  }
+
+  /* 分组标题只做标签：与侧栏同色（不可见）、不圆角、不参与选中态。
+     Material 用 8px 扩散的阴影当吸顶遮罩（灰色胶囊就是它），
+     这里把阴影改成与侧栏同色，遮罩保留、胶囊消失。 */
+  .md-sidebar--primary .md-nav__item--section > .md-nav__link,
+  .md-sidebar--primary .md-nav__item--nested > .md-nav__link {
+    padding: 0.35rem 0.6rem;
+    border-radius: 0;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--hr-muted);
+    background: var(--hr-card) !important;
+    box-shadow: 0 0 8px 8px var(--hr-card) !important;
+  }
+
+  /* ---------- 页内目录：降为辅助 ---------- */
+  .md-sidebar--secondary {
+    width: 230px; /* 比全局目录窄，但保证中文条目不折行 */
+    padding-top: 1.3rem;
+  }
+
+  /* 正文单行不要过长（约 45 个汉字），大屏居中收窄；首页是卡片布局，不受限 */
+  .md-content__inner {
+    max-width: 40rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  body:has(.hr-home) .md-content__inner {
+    max-width: none;
+  }
+
+  /* Material 给正文写了固定的 1.2rem 左边距，这里改成左右居中 */
+  [dir="ltr"] .md-sidebar--primary:not([hidden]) ~ .md-content > .md-content__inner,
+  [dir="rtl"] .md-sidebar--primary:not([hidden]) ~ .md-content > .md-content__inner {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .md-sidebar--secondary .md-nav--secondary > .md-nav__title {
+    padding: 0 0 0.5rem 0.7rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--hr-muted);
+  }
+
+  /* 只给第一层目录画竖线，避免嵌套出现多条 */
+  .md-nav--secondary > .md-nav__list {
+    border-left: 1px solid var(--hr-line);
+  }
+
+  .md-nav--secondary .md-nav__link {
+    padding: 0.28rem 0 0.28rem 0.5rem;
+    font-size: 0.74rem;
+    line-height: 1.6;
+    color: var(--hr-muted);
+    border-radius: 0;
+  }
+
+  .md-nav--secondary .md-nav__link:hover {
+    color: var(--hr-blue);
+    background: none;
+  }
+
+  .md-nav--secondary .md-nav__link--active,
+  .md-nav--secondary .md-nav__link--active:hover {
+    margin-left: -1px;
+    box-shadow: inset 2px 0 0 var(--hr-blue);
+    color: var(--hr-blue);
+    font-weight: 700;
+    background: none;
+  }
+}
+
+/* ==========================================================================
+   侧栏文字颜色（必须写在文件末尾）
+   --------------------------------------------------------------------------
+   Material 的 .md-nav__link / .md-nav__item--section 系列规则会覆盖写在
+   媒体查询里的同名声明，结果深色模式下侧栏文字仍停留在浅色主题的深灰，
+   在深色侧栏上几乎看不见。实测把这段放在所有规则之后即恢复正常。
+   ========================================================================== */
+
+.md-sidebar--primary .md-nav__link {
+  color: var(--hr-ink) !important;
+}
+
+.md-sidebar--primary .md-nav__link:hover {
+  color: var(--hr-ink-strong) !important;
+}
+
+.md-sidebar--primary .md-nav__link--active,
+.md-sidebar--primary .md-nav__link--active:hover {
+  color: var(--hr-blue) !important;
 }
