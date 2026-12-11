@@ -23,8 +23,8 @@
 | POST | `/api/v1/recruitment/run` | 手动触发一轮完整闭环 |
 | POST | `/api/v1/recruitment/ingest` | 上传一份简历文件 |
 | POST | `/api/v1/recruitment/ingest/text` | 导入简历纯文本 |
-| GET | `/api/v1/recruitment/candidates` | 候选人列表 |
-| GET | `/api/v1/recruitment/candidates/{id}` | 候选人详情 |
+| GET | `/api/v1/recruitment/candidates` | 候选人查询（只读 API，不是候选人管理 UI） |
+| GET | `/api/v1/recruitment/candidates/{id}` | 候选人明细（只读 API，不是候选人详情管理页） |
 | GET | `/api/v1/recruitment/candidates/{id}/events` | 候选人事件流水 |
 | GET | `/api/v1/recruitment/messages` | 收发留痕 |
 | GET | `/api/v1/recruitment/events` | 最近事件 |
@@ -37,6 +37,9 @@
 | POST | `/api/v1/feishu/webhook` | 飞书事件回调 |
 | POST | `/api/v1/email/inbound` | 手动投递一封入站邮件（测试/脚本） |
 | POST | `/api/v1/webhooks/resend` | Resend 收件 webhook |
+
+> 候选人查询、明细、事件、导出等接口是**支撑能力 / 只读 API**，用于排查、统计和数据权利请求；
+> 它们不构成候选人管理平台，也不代表产品提供候选人列表 / 详情 / 看板 UI。
 
 ## 3. 配置台 JSON API
 

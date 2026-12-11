@@ -8,11 +8,12 @@ hide:
 
 <section class="hr-hero">
   <div>
-    <span class="hr-eyebrow">AI-HR · 招聘协调自动化</span>
-    <h1 class="hr-title">让招聘协调，<br><em>自己跑起来</em></h1>
+    <span class="hr-eyebrow">AI-HR · 简历筛选与面试邀约自动化</span>
+    <h1 class="hr-title">让简历筛选与面试邀约，<br><em>自动跑起来</em></h1>
     <p class="hr-sub">
-      从收简历、AI 筛选、按部门分发，到主管反馈、HR 审批、候选人确认——
-      一条闭环，三种渠道。候选人不需要注册任何平台，主管不需要学习新系统。
+      面向企业：简历进入后自动解析、按岗位规则筛选、按部门分发；
+      主管给出名单和时间，HR 确认后系统完成面试邀约与回执。
+      只做这两条核心闭环，不做完整 ATS 或候选人管理平台。
     </p>
     <div class="hr-actions">
       <a class="hr-btn hr-btn--primary" href="product/">了解产品</a>
@@ -21,23 +22,43 @@ hide:
       <button class="hr-btn hr-btn--ghost" type="button" data-hr-search>搜索文档</button>
     </div>
     <div class="hr-meta">
-      <span>飞书 / 钉钉 / 纯邮件</span>
-      <span>HR 审批闸门</span>
-      <span>候选人零注册</span>
+      <span>简历筛选自动化</span>
+      <span>面试邀约自动化</span>
+      <span>Web 配置台用于部署</span>
     </div>
   </div>
-  <aside class="hr-panel" aria-label="招聘协调闭环示意">
+  <aside class="hr-panel" aria-label="两条核心闭环示意">
     <div class="hr-panel-head">
-      <strong>一条闭环，六个动作</strong>
-      <span class="hr-live">系统运行中</span>
+      <strong>两条闭环，六个动作</strong>
+      <span class="hr-live">核心业务</span>
     </div>
     <div class="hr-panel-step"><span class="hr-panel-num">1</span><div><b>收简历</b><small>招聘邮箱、群文件或本地脚本进入系统</small></div></div>
     <div class="hr-panel-step"><span class="hr-panel-num">2</span><div><b>解析与筛选</b><small>规则先兜底，大模型补充语义判断</small></div></div>
-    <div class="hr-panel-step"><span class="hr-panel-num">3</span><div><b>按部门打包</b><small>文字摘要 + 简历压缩包，发给对应主管</small></div></div>
+    <div class="hr-panel-step"><span class="hr-panel-num">3</span><div><b>筛选结果分发</b><small>文字摘要 + 简历压缩包，发给对应主管</small></div></div>
     <div class="hr-panel-step"><span class="hr-panel-num">4</span><div><b>主管反馈</b><small>一句人话给出名单、时间或淘汰结论</small></div></div>
     <div class="hr-panel-step"><span class="hr-panel-num">5</span><div><b>HR 确认</b><small>面试通知先挂草稿，确认后才真正发送</small></div></div>
-    <div class="hr-panel-step"><span class="hr-panel-num">6</span><div><b>候选人回执</b><small>确认、改期或放弃，状态自动更新</small></div></div>
+    <div class="hr-panel-step"><span class="hr-panel-num">6</span><div><b>邀约与回执</b><small>发送面试邀约，处理确认、改期或放弃</small></div></div>
   </aside>
+</section>
+
+<section class="hr-section">
+  <div class="hr-kicker">先看边界</div>
+  <h2>它是什么，不是什么</h2>
+  <div class="hr-grid hr-grid--2">
+    <div class="hr-card">
+      <span class="hr-role-tag">它是</span>
+      <h3>两条自动化闭环</h3>
+      <p>简历筛选自动化 + 面试邀约自动化。Web 配置台负责部署阶段的企业初始化与个性化配置。</p>
+    </div>
+    <div class="hr-card">
+      <span class="hr-role-tag">它不是</span>
+      <h3>不是 ATS，不是候选人管理平台</h3>
+      <p>不提供独立候选人列表 / 详情 / 看板 / CRM，也不做完整招聘生命周期管理。这些是产品非目标，不是当前版本的开发缺陷。</p>
+    </div>
+  </div>
+  <div class="hr-callout">
+    <div><strong>能力分级与实现状态分开看</strong>「核心业务 / 部署配置 / 运维能力 / 非目标」是产品定位；是否已实现、是否真机验证，另见 <a href="product/boundaries/">产品边界与安全</a> 的能力矩阵。</div>
+  </div>
 </section>
 
 <section class="hr-section">
@@ -73,9 +94,9 @@ hide:
 </section>
 
 <section class="hr-section">
-  <div class="hr-kicker">核心能力</div>
-  <h2>六个动作，覆盖招聘协调的全过程</h2>
-  <p class="hr-section-lead">系统不替代 ATS，也不替主管做决定；它把重复的收、筛、派、催、记做完。</p>
+  <div class="hr-kicker">核心业务</div>
+  <h2>六个动作，组成两条核心闭环</h2>
+  <p class="hr-section-lead">简历筛选自动化：收、筛、分发；面试邀约自动化：主管反馈、HR 审批、邀约回执。</p>
   <div class="hr-grid">
     <div class="hr-card">
       <span class="hr-role-tag">01 / 收</span>
@@ -113,6 +134,64 @@ hide:
       <p>候选人状态、消息、事件、配置审计都能追溯，出问题查得到。</p>
       <a href="product/features/">了解留痕 →</a>
     </div>
+  </div>
+</section>
+
+<section class="hr-section">
+  <div class="hr-kicker">与 ATS 的区别</div>
+  <h2>它不替代 ATS，也不做 ATS 的活</h2>
+  <p class="hr-section-lead">已经有 ATS 的公司，可以把它当成筛选与邀约之间的自动化层；没有 ATS 的公司，也不需要为了用它先买一套 ATS。</p>
+  <table>
+    <thead><tr><th>维度</th><th>传统 ATS</th><th>AI-HR</th></tr></thead>
+    <tbody>
+      <tr><td>核心目标</td><td>管理完整招聘生命周期</td><td>自动化简历筛选与面试邀约</td></tr>
+      <tr><td>主要用户</td><td>HR、面试官、招聘经理</td><td>HR、部门主管、候选人（只收邮件）</td></tr>
+      <tr><td>候选人界面</td><td>候选人门户、状态跟踪、人才库</td><td>不提供候选人门户；候选人只收邮件</td></tr>
+      <tr><td>管理界面</td><td>候选人列表、详情、看板、流程</td><td>部署与配置台，不是业务管理后台</td></tr>
+      <tr><td>与现有系统</td><td>通常是招聘主系统</td><td>可与邮箱、飞书、钉钉共存；不要求替换 ATS</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="hr-section">
+  <div class="hr-kicker">部署配置</div>
+  <h2>Web 配置台：部署阶段完成企业初始化</h2>
+  <p class="hr-section-lead">不同企业的组织、岗位、主管、模型和办公环境不同。配置台用于把这些差异一次性配置好，而不是给 HR 做日常候选人管理。</p>
+  <div class="hr-grid hr-grid--2">
+    <div class="hr-card">
+      <span class="hr-role-tag">企业与环境</span>
+      <h3>公司、组织、人员</h3>
+      <p>企业基本信息、部门、岗位、主管姓名 / 邮箱 / 平台 ID / 部门群。</p>
+    </div>
+    <div class="hr-card">
+      <span class="hr-role-tag">规则与模型</span>
+      <h3>岗位规则、LLM</h3>
+      <p>关键词、硬性条件、权重、阈值；模型供应商、Base URL、Key、优先级、探测。</p>
+    </div>
+    <div class="hr-card">
+      <span class="hr-role-tag">办公与邮件</span>
+      <h3>飞书 / 钉钉 / 纯邮件</h3>
+      <p>渠道模式与凭证、SMTP / IMAP / Resend、允许域名、HR 告警邮箱。</p>
+    </div>
+    <div class="hr-card">
+      <span class="hr-role-tag">流程与安全</span>
+      <h3>流程参数、审计、体检</h3>
+      <p>调度、确认时限、保留期、密钥掩码、配置审计、系统健康检查与备份。</p>
+    </div>
+  </div>
+  <div class="hr-callout hr-callout--warn">
+    <div><strong>配置目标不等于全部已实现</strong>企业通讯录查询、部门停用 / 归档、安装向导强制闸门、公司 / 组织 / 岗位页面的两步预演仍未实现；逐项状态见 <a href="product/boundaries/">能力矩阵</a>。</div>
+  </div>
+</section>
+
+<section class="hr-section">
+  <div class="hr-kicker">明确不提供</div>
+  <h2>这些是产品非目标，不是开发缺陷</h2>
+  <div class="hr-grid hr-grid--2">
+    <div class="hr-card"><span class="hr-role-tag">非目标</span><h3>完整 ATS / 招聘管理系统</h3><p>不做完整招聘生命周期，不与 ATS 正面竞争。</p></div>
+    <div class="hr-card"><span class="hr-role-tag">非目标</span><h3>候选人管理平台</h3><p>不提供独立候选人列表、详情、招聘进度看板或候选人 CRM。</p></div>
+    <div class="hr-card"><span class="hr-role-tag">非目标</span><h3>笔试、测评、面试官评价、人才库</h3><p>这些属于 ATS 能力，不是本产品的筛选与邀约闭环。</p></div>
+    <div class="hr-card"><span class="hr-role-tag">非目标</span><h3>候选人自助门户与自动决策</h3><p>候选人只收邮件；系统不替主管定时间，也不替 HR 做录用决策。</p></div>
   </div>
 </section>
 

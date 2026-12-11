@@ -25,6 +25,33 @@ def test_no_duplicate_test_function_names() -> None:
     assert duplicates == {}, f"存在会被静默覆盖的同名测试：{duplicates}"
 
 
+def test_product_positioning_terms_are_consistent() -> None:
+    """产品定位是「简历筛选 + 面试邀约」，候选人管理 UI 是明确非目标。"""
+    base = TESTS_DIR.parent
+    readme = (base / "README.md").read_text(encoding="utf-8")
+    assert readme.startswith("# AI-HR 简历筛选与面试邀约自动化系统")
+
+    index = (base / "docs/index.md").read_text(encoding="utf-8")
+    assert "简历筛选自动化" in index and "面试邀约自动化" in index
+    assert "不是 ATS" in index
+
+    boundaries = (base / "docs/product/产品边界与安全.md").read_text(encoding="utf-8")
+    assert "非目标" in boundaries
+    assert "独立候选人列表" in boundaries
+
+    forbidden = (
+        "候选人列表 UI：未实现",
+        "当前版本没有候选人列表",
+        "当前版本没有面向 HR 的候选人列表",
+    )
+    from scripts.build_docs_site import PAGES
+
+    for source, _site, _title in PAGES:
+        text = (base / source).read_text(encoding="utf-8")
+        for phrase in forbidden:
+            assert phrase not in text, f"{source} 仍把候选人 UI 写成缺陷：{phrase}"
+
+
 def test_docs_site_builds_without_broken_internal_links(tmp_path) -> None:
     """发布的文档站必须能生成，且已发布页面之间没有指向未收录文档的链接。"""
     from scripts.build_docs_site import PAGES, build
@@ -50,7 +77,11 @@ def test_no_plaintext_database_password_in_tracked_configs() -> None:
                 for line in text.splitlines():
                     if "postgresql+asyncpg://" in line and "@" in line:
                         head = line.split("//", 1)[-1].split("@", 1)[0]
-                        if ":" in head and "<" not in head and "***" not in head:
-                            if head.rsplit(":", 1)[-1] not in {"hr", ""}:
-                                offenders.append(f"{path}: {line.strip()[:80]}")
+                        if (
+                            ":" in head
+                            and "<" not in head
+                            and "***" not in head
+                            and head.rsplit(":", 1)[-1] not in {"hr", ""}
+                        ):
+                            offenders.append(f"{path}: {line.strip()[:80]}")
     assert offenders == [], f"疑似明文数据库口令：{offenders}"

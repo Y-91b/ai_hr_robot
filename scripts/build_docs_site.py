@@ -198,8 +198,8 @@ def _build_config() -> dict:
     site_url = _site_url()
     repo_url = _repo_url()
     config: dict = {
-        "site_name": "AI-HR 招聘协调系统",
-        "site_description": "招聘协调自动化：收简历、AI 筛选、部门分发、主管反馈、HR 审批与候选人回执",
+        "site_name": "AI-HR 简历筛选与面试邀约",
+        "site_description": "面向企业的 AI 简历筛选与面试邀约自动化系统：收简历、解析筛选、部门分发、HR 审批与候选人回执",
         "repo_name": "GitHub",
         "docs_dir": "content",
         "site_dir": "site",

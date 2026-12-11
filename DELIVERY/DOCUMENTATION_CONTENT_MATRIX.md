@@ -1,7 +1,8 @@
 # 产品承诺与代码核对矩阵
 
-> 只记录能定位到代码与测试的承诺。  
-> 状态：PASS = 已实现且有测试；PARTIAL = 部分实现或仅 API；NOT_IMPLEMENTED = 未实现；BLOCKED = 需要外部凭据/授权。
+> 只记录能定位到代码与测试的承诺。
+> 状态：PASS = 已实现且有测试；PARTIAL = 部分实现或仅 API；NOT_IMPLEMENTED = 产品范围内未实现；NON_GOAL = 产品非目标；BLOCKED = 需要外部凭据/授权。
+> 产品定位与实现状态的完整矩阵见 [`PRODUCT_CAPABILITY_MATRIX.md`](PRODUCT_CAPABILITY_MATRIX.md)。
 
 | 功能描述 | 代码位置 | 页面入口 | 自动化测试 | 状态 | 文档位置 |
 |---|---|---|---|---|---|
@@ -26,7 +27,7 @@
 | 安装向导缺项提示 | `web/routes.py:526`、`service/config_doctor.py` | `/admin/setup` | `tests/test_admin_pages.py` | PASS | 快速开始 / IT 手册 |
 | 安装向导强制拦截 | 无 | 无 | 无 | NOT_IMPLEMENTED | 边界与安全 |
 | 企业通讯录查询 | 无 | 无 | 无 | NOT_IMPLEMENTED | 边界与安全 / IT 手册 |
-| 候选人列表 UI | 无 web 路由 | 无 | 无 | NOT_IMPLEMENTED | HR 手册 / 常见问题 |
+| 独立候选人列表 / 详情 / 看板 / CRM | 无 web 路由 | 无 | 无 | NON_GOAL（产品非目标，不是缺陷） | HR 手册 / 常见问题 / 边界与安全 |
 | 候选人只读 API | `api/v1/recruitment.py:83,102,386` | `/api/v1/*` | `tests/test_api_misc.py` 等 | PASS（API） | API 文档 |
 | 飞书群文件 / 压缩包 | `api/v1/feishu.py:120`、`service/feedback.py:1001` | `/admin/im` | 合约测试 | PARTIAL（需应用权限） | 产品介绍 / IT 手册 |
 | 钉钉群文件 / @ 机器人 | `service/dingtalk_stream.py:294`、`client/dingtalk.py` | `/admin/im` | `tests/test_dingtalk.py` | PASS（mock）/ 真机 BLOCKED | 产品介绍 / 主管手册 |
